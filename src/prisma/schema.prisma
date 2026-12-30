@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model WashBooking {
+  id                 String   @id @default(uuid()) @db.Uuid
+  trackingCode       String   @unique
+  customerId         String
+  customerName       String
+  whatsappNumber     String
+  carModel           String
+  vehicleBrand       String?
+  vehicleModel       String?
+  fuelType           String?
+  registrationNumber String?
+  kmRun              Int?
+  estimatedCost      Decimal? @db.Decimal(12, 2)
+  createdByRole      String   @default("CUSTOMER")
+  washPackage        String
+  notes              String?
+  whatsappConsent    Boolean  @default(false)
+  status             String   @default("Registered")
+  adminRemarks       String?
+  createdAt          DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @db.Timestamptz(3)
+
+  damages       WashDamage[]
+  statusHistory WashStatusHistory[]
+  billing       WashBilling?
+  invoices      WashInvoiceHistory[]
+  assignments   WashStaffAssignment[]
+}
+
+model WashDamage {
+  id          String   @id @default(uuid()) @db.Uuid
+  bookingId   String   @db.Uuid
+  area        String
+  description String
+  photoUrl    String?
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  booking WashBooking @relation(fields: [bookingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@index([bookingId], map: "WashDamage_bookingId_idx_17848f4a")
+}
+
+model WashStatusHistory {
+  id           String   @id @default(uuid()) @db.Uuid
+  bookingId    String   @db.Uuid
+  trackingCode String
+  status       String
+  remarks      String?
+  updatedBy    String
+  timestamp    DateTime @default(now()) @db.Timestamptz(3)
+
+  booking WashBooking @relation(fields: [bookingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@index([bookingId], map: "WashStatusHistory_bookingId_idx_17848f4a")
+}
+
+model WashBilling {
+  id          String   @id @default(uuid()) @db.Uuid
+  bookingId   String   @unique @db.Uuid
+  washPackage String
+  discount    Decimal  @default(0) @db.Decimal(12, 2)
+  grandTotal  Decimal  @db.Decimal(12, 2)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  booking WashBooking       @relation(fields: [bookingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  items   WashBillingItem[]
+}
+
+model WashBillingItem {
+  id        String  @id @default(uuid()) @db.Uuid
+  billingId String  @db.Uuid
+  name      String
+  rate      Decimal @db.Decimal(12, 2)
+
+  billing WashBilling @relation(fields: [billingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([billingId], map: "WashBillingItem_billingId_idx_5158b387")
+}
+
+model WashInvoiceHistory {
+  id         String   @id @default(uuid()) @db.Uuid
+  bookingId  String   @db.Uuid
+  grandTotal Decimal  @db.Decimal(12, 2)
+  savedAt    DateTime @default(now()) @db.Timestamptz(3)
+  summary    String
+
+  booking WashBooking @relation(fields: [bookingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@index([bookingId], map: "WashInvoiceHistory_bookingId_idx_17848f4a")
+}
+
+model Staff {
+  id        String   @id @default(uuid()) @db.Uuid
+  fullName  String
+  phone     String?
+  email     String?  @unique
+  role      String   @default("WASH_STAFF")
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  assignments WashStaffAssignment[]
+}
+
+model WashStaffAssignment {
+  id         String    @id @default(uuid()) @db.Uuid
+  bookingId  String    @db.Uuid
+  staffId    String    @db.Uuid
+  assignedAt DateTime  @default(now()) @db.Timestamptz(3)
+  endedAt    DateTime? @db.Timestamptz(3)
+  assignedBy String
+  notes      String?
+
+  booking WashBooking @relation(fields: [bookingId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  staff   Staff       @relation(fields: [staffId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  @@index([bookingId], map: "WashStaffAssignment_bookingId_idx_17848f4a")
+  @@index([staffId], map: "WashStaffAssignment_staffId_idx_ce92c64e")
+}

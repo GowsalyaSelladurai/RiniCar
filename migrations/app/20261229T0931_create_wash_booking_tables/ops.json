@@ -1,0 +1,1213 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.Staff",
+    "label": "Create table \"Staff\"",
+    "summary": "Creates table \"Staff\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Staff\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Staff\"",
+        "sql": "CREATE TABLE \"public\".\"Staff\" (\n  \"active\" bool DEFAULT true NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"email\" text,\n  \"fullName\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"phone\" text,\n  \"role\" text DEFAULT 'WASH_STAFF' NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Staff\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Staff\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Staff\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WashBilling",
+    "label": "Create table \"WashBilling\"",
+    "summary": "Creates table \"WashBilling\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WashBilling"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WashBilling\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashBilling\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WashBilling\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WashBilling\"",
+        "sql": "CREATE TABLE \"public\".\"WashBilling\" (\n  \"bookingId\" uuid NOT NULL,\n  \"discount\" numeric(12,2) DEFAULT '0'::numeric(12,2) NOT NULL,\n  \"grandTotal\" numeric(12,2) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"washPackage\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WashBilling\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WashBilling\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WashBilling\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WashBillingItem",
+    "label": "Create table \"WashBillingItem\"",
+    "summary": "Creates table \"WashBillingItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WashBillingItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WashBillingItem\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashBillingItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WashBillingItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WashBillingItem\"",
+        "sql": "CREATE TABLE \"public\".\"WashBillingItem\" (\n  \"billingId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"rate\" numeric(12,2) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WashBillingItem\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WashBillingItem\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WashBillingItem\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WashBooking",
+    "label": "Create table \"WashBooking\"",
+    "summary": "Creates table \"WashBooking\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WashBooking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WashBooking\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashBooking\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WashBooking\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WashBooking\"",
+        "sql": "CREATE TABLE \"public\".\"WashBooking\" (\n  \"adminRemarks\" text,\n  \"carModel\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdByRole\" text DEFAULT 'CUSTOMER' NOT NULL,\n  \"customerId\" text NOT NULL,\n  \"customerName\" text NOT NULL,\n  \"estimatedCost\" numeric(12,2),\n  \"fuelType\" text,\n  \"id\" uuid NOT NULL,\n  \"kmRun\" int4,\n  \"notes\" text,\n  \"registrationNumber\" text,\n  \"status\" text DEFAULT 'Registered' NOT NULL,\n  \"trackingCode\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) NOT NULL,\n  \"vehicleBrand\" text,\n  \"vehicleModel\" text,\n  \"washPackage\" text NOT NULL,\n  \"whatsappConsent\" bool DEFAULT false NOT NULL,\n  \"whatsappNumber\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WashBooking\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WashBooking\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WashBooking\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WashDamage",
+    "label": "Create table \"WashDamage\"",
+    "summary": "Creates table \"WashDamage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WashDamage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WashDamage\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashDamage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WashDamage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WashDamage\"",
+        "sql": "CREATE TABLE \"public\".\"WashDamage\" (\n  \"area\" text NOT NULL,\n  \"bookingId\" uuid NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"description\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"photoUrl\" text,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WashDamage\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WashDamage\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WashDamage\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WashInvoiceHistory",
+    "label": "Create table \"WashInvoiceHistory\"",
+    "summary": "Creates table \"WashInvoiceHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WashInvoiceHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WashInvoiceHistory\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashInvoiceHistory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WashInvoiceHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WashInvoiceHistory\"",
+        "sql": "CREATE TABLE \"public\".\"WashInvoiceHistory\" (\n  \"bookingId\" uuid NOT NULL,\n  \"grandTotal\" numeric(12,2) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"savedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"summary\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WashInvoiceHistory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WashInvoiceHistory\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WashInvoiceHistory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WashStaffAssignment",
+    "label": "Create table \"WashStaffAssignment\"",
+    "summary": "Creates table \"WashStaffAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WashStaffAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WashStaffAssignment\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashStaffAssignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WashStaffAssignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WashStaffAssignment\"",
+        "sql": "CREATE TABLE \"public\".\"WashStaffAssignment\" (\n  \"assignedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"assignedBy\" text NOT NULL,\n  \"bookingId\" uuid NOT NULL,\n  \"endedAt\" timestamptz(3),\n  \"id\" uuid NOT NULL,\n  \"notes\" text,\n  \"staffId\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WashStaffAssignment\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WashStaffAssignment\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WashStaffAssignment\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.WashStatusHistory",
+    "label": "Create table \"WashStatusHistory\"",
+    "summary": "Creates table \"WashStatusHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "WashStatusHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"WashStatusHistory\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashStatusHistory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"WashStatusHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"WashStatusHistory\"",
+        "sql": "CREATE TABLE \"public\".\"WashStatusHistory\" (\n  \"bookingId\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"remarks\" text,\n  \"status\" text NOT NULL,\n  \"timestamp\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"trackingCode\" text NOT NULL,\n  \"updatedBy\" text NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"WashStatusHistory\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"WashStatusHistory\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"WashStatusHistory\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Staff.Staff_email_key",
+    "label": "Add unique constraint on \"Staff\" (email)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Staff_email_key",
+        "table": "Staff"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Staff_email_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Staff_email_key",
+          "public",
+          "\"public\".\"Staff\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Staff_email_key\" on \"Staff\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Staff_email_key\"",
+        "sql": "ALTER TABLE \"public\".\"Staff\" ADD CONSTRAINT \"Staff_email_key\" UNIQUE (\"email\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Staff_email_key\" exists on (email)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Staff_email_key",
+          "public",
+          "\"public\".\"Staff\"",
+          "u",
+          "[\"email\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.WashBilling.WashBilling_bookingId_key",
+    "label": "Add unique constraint on \"WashBilling\" (bookingId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "WashBilling_bookingId_key",
+        "table": "WashBilling"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"WashBilling_bookingId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashBilling_bookingId_key",
+          "public",
+          "\"public\".\"WashBilling\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"WashBilling_bookingId_key\" on \"WashBilling\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"WashBilling_bookingId_key\"",
+        "sql": "ALTER TABLE \"public\".\"WashBilling\" ADD CONSTRAINT \"WashBilling_bookingId_key\" UNIQUE (\"bookingId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"WashBilling_bookingId_key\" exists on (bookingId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "WashBilling_bookingId_key",
+          "public",
+          "\"public\".\"WashBilling\"",
+          "u",
+          "[\"bookingId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.WashBooking.WashBooking_trackingCode_key",
+    "label": "Add unique constraint on \"WashBooking\" (trackingCode)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "WashBooking_trackingCode_key",
+        "table": "WashBooking"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"WashBooking_trackingCode_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashBooking_trackingCode_key",
+          "public",
+          "\"public\".\"WashBooking\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"WashBooking_trackingCode_key\" on \"WashBooking\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"WashBooking_trackingCode_key\"",
+        "sql": "ALTER TABLE \"public\".\"WashBooking\" ADD CONSTRAINT \"WashBooking_trackingCode_key\" UNIQUE (\"trackingCode\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"WashBooking_trackingCode_key\" exists on (trackingCode)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "WashBooking_trackingCode_key",
+          "public",
+          "\"public\".\"WashBooking\"",
+          "u",
+          "[\"trackingCode\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WashBillingItem.WashBillingItem_billingId_idx_5158b387",
+    "label": "Create index \"WashBillingItem_billingId_idx_5158b387\" on \"WashBillingItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WashBillingItem_billingId_idx_5158b387",
+        "table": "WashBillingItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WashBillingItem_billingId_idx_5158b387\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashBillingItem_billingId_idx_5158b387\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WashBillingItem_billingId_idx_5158b387\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WashBillingItem_billingId_idx_5158b387\"",
+        "sql": "CREATE INDEX \"WashBillingItem_billingId_idx_5158b387\" ON \"public\".\"WashBillingItem\" (\"billingId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WashBillingItem_billingId_idx_5158b387\" exists on \"WashBillingItem\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WashBillingItem_billingId_idx_5158b387\"",
+          "i",
+          "I",
+          "\"public\".\"WashBillingItem\"",
+          "btree",
+          "[\"billingId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WashDamage.WashDamage_bookingId_idx_17848f4a",
+    "label": "Create index \"WashDamage_bookingId_idx_17848f4a\" on \"WashDamage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WashDamage_bookingId_idx_17848f4a",
+        "table": "WashDamage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WashDamage_bookingId_idx_17848f4a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashDamage_bookingId_idx_17848f4a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WashDamage_bookingId_idx_17848f4a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WashDamage_bookingId_idx_17848f4a\"",
+        "sql": "CREATE INDEX \"WashDamage_bookingId_idx_17848f4a\" ON \"public\".\"WashDamage\" (\"bookingId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WashDamage_bookingId_idx_17848f4a\" exists on \"WashDamage\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WashDamage_bookingId_idx_17848f4a\"",
+          "i",
+          "I",
+          "\"public\".\"WashDamage\"",
+          "btree",
+          "[\"bookingId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WashInvoiceHistory.WashInvoiceHistory_bookingId_idx_17848f4a",
+    "label": "Create index \"WashInvoiceHistory_bookingId_idx_17848f4a\" on \"WashInvoiceHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WashInvoiceHistory_bookingId_idx_17848f4a",
+        "table": "WashInvoiceHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WashInvoiceHistory_bookingId_idx_17848f4a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashInvoiceHistory_bookingId_idx_17848f4a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WashInvoiceHistory_bookingId_idx_17848f4a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WashInvoiceHistory_bookingId_idx_17848f4a\"",
+        "sql": "CREATE INDEX \"WashInvoiceHistory_bookingId_idx_17848f4a\" ON \"public\".\"WashInvoiceHistory\" (\"bookingId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WashInvoiceHistory_bookingId_idx_17848f4a\" exists on \"WashInvoiceHistory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WashInvoiceHistory_bookingId_idx_17848f4a\"",
+          "i",
+          "I",
+          "\"public\".\"WashInvoiceHistory\"",
+          "btree",
+          "[\"bookingId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WashStaffAssignment.WashStaffAssignment_bookingId_idx_17848f4a",
+    "label": "Create index \"WashStaffAssignment_bookingId_idx_17848f4a\" on \"WashStaffAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WashStaffAssignment_bookingId_idx_17848f4a",
+        "table": "WashStaffAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WashStaffAssignment_bookingId_idx_17848f4a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashStaffAssignment_bookingId_idx_17848f4a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WashStaffAssignment_bookingId_idx_17848f4a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WashStaffAssignment_bookingId_idx_17848f4a\"",
+        "sql": "CREATE INDEX \"WashStaffAssignment_bookingId_idx_17848f4a\" ON \"public\".\"WashStaffAssignment\" (\"bookingId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WashStaffAssignment_bookingId_idx_17848f4a\" exists on \"WashStaffAssignment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WashStaffAssignment_bookingId_idx_17848f4a\"",
+          "i",
+          "I",
+          "\"public\".\"WashStaffAssignment\"",
+          "btree",
+          "[\"bookingId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WashStaffAssignment.WashStaffAssignment_staffId_idx_ce92c64e",
+    "label": "Create index \"WashStaffAssignment_staffId_idx_ce92c64e\" on \"WashStaffAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WashStaffAssignment_staffId_idx_ce92c64e",
+        "table": "WashStaffAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WashStaffAssignment_staffId_idx_ce92c64e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashStaffAssignment_staffId_idx_ce92c64e\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WashStaffAssignment_staffId_idx_ce92c64e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WashStaffAssignment_staffId_idx_ce92c64e\"",
+        "sql": "CREATE INDEX \"WashStaffAssignment_staffId_idx_ce92c64e\" ON \"public\".\"WashStaffAssignment\" (\"staffId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WashStaffAssignment_staffId_idx_ce92c64e\" exists on \"WashStaffAssignment\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WashStaffAssignment_staffId_idx_ce92c64e\"",
+          "i",
+          "I",
+          "\"public\".\"WashStaffAssignment\"",
+          "btree",
+          "[\"staffId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.WashStatusHistory.WashStatusHistory_bookingId_idx_17848f4a",
+    "label": "Create index \"WashStatusHistory_bookingId_idx_17848f4a\" on \"WashStatusHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "WashStatusHistory_bookingId_idx_17848f4a",
+        "table": "WashStatusHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"WashStatusHistory_bookingId_idx_17848f4a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"WashStatusHistory_bookingId_idx_17848f4a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"WashStatusHistory_bookingId_idx_17848f4a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"WashStatusHistory_bookingId_idx_17848f4a\"",
+        "sql": "CREATE INDEX \"WashStatusHistory_bookingId_idx_17848f4a\" ON \"public\".\"WashStatusHistory\" (\"bookingId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"WashStatusHistory_bookingId_idx_17848f4a\" exists on \"WashStatusHistory\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"WashStatusHistory_bookingId_idx_17848f4a\"",
+          "i",
+          "I",
+          "\"public\".\"WashStatusHistory\"",
+          "btree",
+          "[\"bookingId\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WashBilling.WashBilling_bookingId_fkey",
+    "label": "Add foreign key \"WashBilling_bookingId_fkey\" on \"WashBilling\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WashBilling_bookingId_fkey",
+        "table": "WashBilling"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WashBilling_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashBilling_bookingId_fkey",
+          "public",
+          "\"public\".\"WashBilling\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WashBilling_bookingId_fkey\" on \"WashBilling\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WashBilling_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WashBilling\"\nADD CONSTRAINT \"WashBilling_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"WashBooking\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WashBilling_bookingId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WashBilling_bookingId_fkey",
+          "public",
+          "\"public\".\"WashBilling\"",
+          "f",
+          "[\"bookingId\"]",
+          "\"public\".\"WashBooking\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WashBillingItem.WashBillingItem_billingId_fkey",
+    "label": "Add foreign key \"WashBillingItem_billingId_fkey\" on \"WashBillingItem\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WashBillingItem_billingId_fkey",
+        "table": "WashBillingItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WashBillingItem_billingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashBillingItem_billingId_fkey",
+          "public",
+          "\"public\".\"WashBillingItem\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WashBillingItem_billingId_fkey\" on \"WashBillingItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WashBillingItem_billingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WashBillingItem\"\nADD CONSTRAINT \"WashBillingItem_billingId_fkey\"\nFOREIGN KEY (\"billingId\")\nREFERENCES \"public\".\"WashBilling\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WashBillingItem_billingId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WashBillingItem_billingId_fkey",
+          "public",
+          "\"public\".\"WashBillingItem\"",
+          "f",
+          "[\"billingId\"]",
+          "\"public\".\"WashBilling\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WashDamage.WashDamage_bookingId_fkey",
+    "label": "Add foreign key \"WashDamage_bookingId_fkey\" on \"WashDamage\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WashDamage_bookingId_fkey",
+        "table": "WashDamage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WashDamage_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashDamage_bookingId_fkey",
+          "public",
+          "\"public\".\"WashDamage\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WashDamage_bookingId_fkey\" on \"WashDamage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WashDamage_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WashDamage\"\nADD CONSTRAINT \"WashDamage_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"WashBooking\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WashDamage_bookingId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WashDamage_bookingId_fkey",
+          "public",
+          "\"public\".\"WashDamage\"",
+          "f",
+          "[\"bookingId\"]",
+          "\"public\".\"WashBooking\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WashInvoiceHistory.WashInvoiceHistory_bookingId_fkey",
+    "label": "Add foreign key \"WashInvoiceHistory_bookingId_fkey\" on \"WashInvoiceHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WashInvoiceHistory_bookingId_fkey",
+        "table": "WashInvoiceHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WashInvoiceHistory_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashInvoiceHistory_bookingId_fkey",
+          "public",
+          "\"public\".\"WashInvoiceHistory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WashInvoiceHistory_bookingId_fkey\" on \"WashInvoiceHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WashInvoiceHistory_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WashInvoiceHistory\"\nADD CONSTRAINT \"WashInvoiceHistory_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"WashBooking\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WashInvoiceHistory_bookingId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WashInvoiceHistory_bookingId_fkey",
+          "public",
+          "\"public\".\"WashInvoiceHistory\"",
+          "f",
+          "[\"bookingId\"]",
+          "\"public\".\"WashBooking\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WashStaffAssignment.WashStaffAssignment_bookingId_fkey",
+    "label": "Add foreign key \"WashStaffAssignment_bookingId_fkey\" on \"WashStaffAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WashStaffAssignment_bookingId_fkey",
+        "table": "WashStaffAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WashStaffAssignment_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashStaffAssignment_bookingId_fkey",
+          "public",
+          "\"public\".\"WashStaffAssignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WashStaffAssignment_bookingId_fkey\" on \"WashStaffAssignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WashStaffAssignment_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WashStaffAssignment\"\nADD CONSTRAINT \"WashStaffAssignment_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"WashBooking\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WashStaffAssignment_bookingId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WashStaffAssignment_bookingId_fkey",
+          "public",
+          "\"public\".\"WashStaffAssignment\"",
+          "f",
+          "[\"bookingId\"]",
+          "\"public\".\"WashBooking\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WashStaffAssignment.WashStaffAssignment_staffId_fkey",
+    "label": "Add foreign key \"WashStaffAssignment_staffId_fkey\" on \"WashStaffAssignment\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WashStaffAssignment_staffId_fkey",
+        "table": "WashStaffAssignment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WashStaffAssignment_staffId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashStaffAssignment_staffId_fkey",
+          "public",
+          "\"public\".\"WashStaffAssignment\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WashStaffAssignment_staffId_fkey\" on \"WashStaffAssignment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WashStaffAssignment_staffId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WashStaffAssignment\"\nADD CONSTRAINT \"WashStaffAssignment_staffId_fkey\"\nFOREIGN KEY (\"staffId\")\nREFERENCES \"public\".\"Staff\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WashStaffAssignment_staffId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WashStaffAssignment_staffId_fkey",
+          "public",
+          "\"public\".\"WashStaffAssignment\"",
+          "f",
+          "[\"staffId\"]",
+          "\"public\".\"Staff\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.WashStatusHistory.WashStatusHistory_bookingId_fkey",
+    "label": "Add foreign key \"WashStatusHistory_bookingId_fkey\" on \"WashStatusHistory\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "WashStatusHistory_bookingId_fkey",
+        "table": "WashStatusHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"WashStatusHistory_bookingId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "WashStatusHistory_bookingId_fkey",
+          "public",
+          "\"public\".\"WashStatusHistory\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"WashStatusHistory_bookingId_fkey\" on \"WashStatusHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"WashStatusHistory_bookingId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"WashStatusHistory\"\nADD CONSTRAINT \"WashStatusHistory_bookingId_fkey\"\nFOREIGN KEY (\"bookingId\")\nREFERENCES \"public\".\"WashBooking\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"WashStatusHistory_bookingId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "WashStatusHistory_bookingId_fkey",
+          "public",
+          "\"public\".\"WashStatusHistory\"",
+          "f",
+          "[\"bookingId\"]",
+          "\"public\".\"WashBooking\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+
+// use prisma-8
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+model WashBooking {
+  id                 Uuid      @id @onCreate(uuid())
+  trackingCode       String    @unique
+  customerId         String
+  customerName       String
+  whatsappNumber     String
+  carModel           String
+  vehicleBrand       String?
+  vehicleModel       String?
+  fuelType           String?
+  registrationNumber String?
+  kmRun              Int?
+  estimatedCost      Decimal(precision: 12, scale: 2)?
+  createdByRole      String    @default("CUSTOMER")
+  washPackage        String
+  notes              String?
+  whatsappConsent    Boolean   @default(false)
+  status             String    @default("Registered")
+  adminRemarks       String?
+  createdAt          DateTime  @default(now())
+  updatedAt          temporal.UpdatedAt
+
+  damages            WashDamage[]
+  statusHistory      WashStatusHistory[]
+  billing            WashBilling?
+  invoices           WashInvoiceHistory[]
+  assignments        WashStaffAssignment[]
+}
+
+model WashDamage {
+  id          Uuid      @id @onCreate(uuid())
+  bookingId   Uuid
+  area        String
+  description String
+  photoUrl    String?
+  createdAt   DateTime  @default(now())
+
+  booking WashBooking @relation(fields: [bookingId], references: [id])
+}
+
+model WashStatusHistory {
+  id           Uuid      @id @onCreate(uuid())
+  bookingId    Uuid
+  trackingCode String
+  status       String
+  remarks      String?
+  updatedBy    String
+  timestamp    DateTime  @default(now())
+
+  booking WashBooking @relation(fields: [bookingId], references: [id])
+}
+
+model WashBilling {
+  id          Uuid      @id @onCreate(uuid())
+  bookingId   Uuid      @unique
+  washPackage String
+  discount    Decimal(precision: 12, scale: 2) @default(0)
+  grandTotal  Decimal(precision: 12, scale: 2)
+  updatedAt   temporal.UpdatedAt
+
+  booking WashBooking @relation(fields: [bookingId], references: [id])
+  items   WashBillingItem[]
+}
+
+model WashBillingItem {
+  id        Uuid      @id @onCreate(uuid())
+  billingId Uuid
+  name      String
+  rate      Decimal(precision: 12, scale: 2)
+
+  billing WashBilling @relation(fields: [billingId], references: [id])
+}
+
+model WashInvoiceHistory {
+  id         Uuid      @id @onCreate(uuid())
+  bookingId  Uuid
+  grandTotal Decimal(precision: 12, scale: 2)
+  savedAt    DateTime  @default(now())
+  summary    String
+
+  booking WashBooking @relation(fields: [bookingId], references: [id])
+}
+
+model Staff {
+  id        Uuid      @id @onCreate(uuid())
+  fullName  String
+  phone     String?
+  email     String?   @unique
+  role      String    @default("WASH_STAFF")
+  active    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt temporal.UpdatedAt
+
+  assignments WashStaffAssignment[]
+}
+
+model WashStaffAssignment {
+  id         Uuid      @id @onCreate(uuid())
+  bookingId  Uuid
+  staffId    Uuid
+  assignedAt DateTime  @default(now())
+  endedAt    DateTime?
+  assignedBy String
+  notes      String?
+
+  booking WashBooking @relation(fields: [bookingId], references: [id])
+  staff   Staff       @relation(fields: [staffId], references: [id])
+}

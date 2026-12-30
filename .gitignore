@@ -39,3 +39,33 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local source frame folders - not required for deployment
+/frames/
+/service/
+/wash/
+
+# Obsolete, unreferenced frame assets
+/public/frames/
+
+# Local source media - not required for deployment
+/*.jpg
+/*.png
+/*.mp4
+/*.pdf
+/final/
+
+
+node_modules/
+dist/
+.env
+
+# Local database backup
+/rini_car_care_backup.dump
+
+# Temporary Prisma validation files
+/prisma.config.ts.backup
+/prisma.schema-test.config.ts
+
+# Local migration backups
+/migration-backups/
