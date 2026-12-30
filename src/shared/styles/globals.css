@@ -1,0 +1,409 @@
+@import "tailwindcss";
+@import "./glass.css";
+@import "./blue-ui.css";
+
+/* =========================================
+   BRAND COLORS (glass / blue UI values)
+========================================= */
+
+:root {
+  --brand-primary: #0e2e48;
+  --brand-secondary: #14405f;
+  --brand-accent: #104e78;
+  --brand-silver: #879eaf;
+  --brand-bg: #f4f6f8;
+  --brand-white: #ffffff;
+
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --text-muted: #ffffff;
+  --border-subtle: #dce3ea;
+  --border-strong: #b9c7d4;
+}
+
+/* =========================================
+   CENTRAL FONT SYSTEM
+========================================= */
+
+:root {
+  --font-heading: var(--font-playfair);
+  --font-body: var(--font-dm-sans);
+  --font-technical: var(--font-ibm-plex-mono);
+
+  /* Global font size controls */
+  --body-font-size: 16px;
+  --heading-scale: 1;
+  --body-scale: 1;
+  --technical-scale: 1;
+}
+
+/* =========================================
+   TAILWIND THEME CONFIGURATION
+========================================= */
+
+@theme inline {
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-secondary: var(--brand-secondary);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-silver: var(--brand-silver);
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-white: var(--brand-white);
+
+  --color-background: var(--brand-bg);
+  --color-foreground: var(--text-primary);
+
+  --font-sans: var(--font-body), Arial, sans-serif;
+  --font-display: var(--font-heading), Georgia, serif;
+  --font-mono: var(--font-technical), monospace;
+}
+
+/* =========================================
+   GLOBAL HTML STYLES
+========================================= */
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--brand-bg);
+  color: var(--text-primary);
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: calc(var(--body-font-size) * var(--body-scale));
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-heading), Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+p,
+li,
+label {
+  font-family: var(--font-body), Arial, sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-body), Arial, sans-serif;
+  max-width: 100%;
+}
+
+button {
+  line-height: 1.5;
+}
+
+/* =========================================
+   FONT UTILITY CLASSES
+========================================= */
+
+.font-heading {
+  font-family: var(--font-heading), Georgia, serif;
+}
+
+.font-body {
+  font-family: var(--font-body), Arial, sans-serif;
+}
+
+.font-technical {
+  font-family: var(--font-technical), monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   RESPONSIVE HEADING SIZES
+========================================= */
+
+.page-heading {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: calc(clamp(2rem, 5vw, 4rem) * var(--heading-scale));
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.section-heading {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: calc(clamp(1.6rem, 3.5vw, 2.75rem) * var(--heading-scale));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.subsection-heading {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: calc(clamp(1.2rem, 2vw, 1.6rem) * var(--heading-scale));
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* =========================================
+   CARD TYPOGRAPHY
+========================================= */
+
+.card-title {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: calc(clamp(1.1rem, 2vw, 1.4rem) * var(--heading-scale));
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.card-description {
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: calc(clamp(0.875rem, 1.5vw, 1rem) * var(--body-scale));
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+.card-price {
+  font-family: var(--font-technical), monospace;
+  font-size: calc(clamp(1rem, 2.5vw, 1.5rem) * var(--technical-scale));
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.card-label {
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: calc(0.8rem * var(--body-scale));
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* =========================================
+   BUTTON, PRICE AND CONTACT TYPOGRAPHY
+========================================= */
+
+.button-text {
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: calc(clamp(0.9rem, 1.5vw, 1.05rem) * var(--heading-scale));
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.sample-price,
+.demo-price,
+.price-value {
+  font-family: var(--font-technical), monospace;
+  font-size: calc(clamp(0.95rem, 2.5vw, 1.4rem) * var(--technical-scale));
+  font-weight: 700;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.phone-number,
+.contact-number {
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: calc(clamp(0.85rem, 1.5vw, 1rem) * var(--body-scale));
+  font-weight: 600;
+  line-height: 1.6;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.working-hours,
+.timing-text {
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: calc(clamp(0.85rem, 1.5vw, 1rem) * var(--body-scale));
+  line-height: 1.6;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.technical-label {
+  font-family: var(--font-technical), monospace;
+  font-size: calc(0.8rem * var(--technical-scale));
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+}
+
+/* =========================================
+   BOOKING, INFORMATION AND SEARCH LAYOUT
+========================================= */
+
+.saved-booking,
+.booking-card,
+.contact-card,
+.info-card {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.saved-booking *,
+.booking-card *,
+.contact-card *,
+.info-card * {
+  min-width: 0;
+}
+
+.search-box,
+.search-container {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.search-box input,
+.search-container input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Safe text wrapping */
+.card-title,
+.card-description,
+.card-label,
+.button-text,
+.phone-number,
+.contact-number,
+.working-hours,
+.timing-text {
+  white-space: normal;
+}
+
+/* =========================================
+   METALLIC AUTOMOTIVE UTILITIES
+========================================= */
+
+.metallic-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(135, 158, 175, 0.45) 20%,
+    rgba(135, 158, 175, 0.85) 50%,
+    rgba(135, 158, 175, 0.45) 80%,
+    transparent 100%
+  );
+}
+
+.navy-surface {
+  background: linear-gradient(145deg, #0e2e48 0%, #14405f 100%);
+}
+
+.silver-sheen-border {
+  border: 1px solid rgba(135, 158, 175, 0.35);
+  box-shadow:
+    0 1px 2px rgba(14, 46, 72, 0.04),
+    0 8px 24px -8px rgba(14, 46, 72, 0.08);
+}
+
+/* =========================================
+   SHIMMER LOADING ANIMATION
+========================================= */
+
+@keyframes rini-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: rini-shimmer 1.6s ease-in-out infinite;
+}
+
+/* =========================================
+   DATE / DATETIME INPUT ICON
+========================================= */
+
+input[type="date"],
+input[type="datetime-local"] {
+  color-scheme: dark;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+  cursor: pointer;
+  margin-left: 0.375rem;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator:hover,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* =========================================
+   MOBILE RESPONSIVE TYPOGRAPHY
+========================================= */
+
+@media (max-width: 640px) {
+  :root {
+    --body-font-size: 15px;
+  }
+
+  .page-heading {
+    font-size: calc(clamp(1.8rem, 8vw, 2.8rem) * var(--heading-scale));
+  }
+
+  .section-heading {
+    font-size: calc(clamp(1.5rem, 6vw, 2.2rem) * var(--heading-scale));
+  }
+
+  .card-title {
+    font-size: calc(1.1rem * var(--heading-scale));
+  }
+
+  .card-description {
+    font-size: calc(0.875rem * var(--body-scale));
+  }
+
+  .card-price {
+    font-size: calc(clamp(0.95rem, 4vw, 1.2rem) * var(--technical-scale));
+  }
+
+  .button-text {
+    font-size: calc(0.9rem * var(--heading-scale));
+  }
+
+  .phone-number,
+  .contact-number,
+  .working-hours,
+  .timing-text {
+    font-size: calc(0.85rem * var(--body-scale));
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .skeleton-shimmer {
+    animation: none;
+  }
+}

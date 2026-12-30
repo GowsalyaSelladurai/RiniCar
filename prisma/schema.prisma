@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Application invariant: There must only ever be exactly one AdminUser with role SUPER_ADMIN.
+// Enforce this in application logic (e.g. seed script and future user management services).
+model AdminUser {
+  id             String               @id @default(cuid())
+  username       String               @unique
+  email          String               @unique
+  whatsappNumber String               @unique
+  fullName       String
+  passwordHash   String?
+  role           AdminRole
+  status         AdminStatus          @default(PENDING)
+  active         Boolean              @default(true)
+  lastLoginAt    DateTime?
+  createdById    String?
+  tokenVersion   Int                  @default(0)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  setupTokens    PasswordSetupToken[]
+  activityLogs   ActivityLog[]
+  loginOtps      AdminLoginOtp[]
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN_STAFF
+}
+
+enum AdminStatus {
+  PENDING
+  ACTIVE
+  DEACTIVATED
+}
+
+model PasswordSetupToken {
+  id          String    @id @default(cuid())
+  adminUserId String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id])
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  createdAt   DateTime  @default(now())
+}
+
+model ActivityLog {
+  id          String     @id @default(cuid())
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id])
+  adminName   String
+  action      String
+  targetType  String?
+  targetId    String?
+  details     String?
+  createdAt   DateTime   @default(now())
+}
+
+enum OtpPurpose {
+  LOGIN
+  PASSWORD_RESET
+}
+
+model AdminLoginOtp {
+  id          String     @id @default(cuid())
+  adminUserId String
+  adminUser   AdminUser  @relation(fields: [adminUserId], references: [id])
+  purpose     OtpPurpose @default(LOGIN)
+  codeHash    String
+  expiresAt   DateTime
+  usedAt      DateTime?
+  attempts    Int        @default(0)
+  createdAt   DateTime   @default(now())
+}

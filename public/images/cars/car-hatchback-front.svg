@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E2E48"/>
+      <stop offset="100%" stop-color="#14405F"/>
+    </linearGradient>
+    <linearGradient id="body" x1="200" y1="150" x2="600" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#879EAF"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <ellipse cx="400" cy="395" rx="250" ry="28" fill="#081A29" opacity="0.6"/>
+  <path d="M210 285 L248 195 C260 170 288 158 320 158 H480 C512 158 540 170 552 195 L590 285 C602 292 608 310 608 335 V365 H192 V335 C192 310 198 292 210 285 Z" fill="url(#body)"/>
+  <path d="M266 198 L286 172 H514 L534 198 L552 246 H248 Z" fill="#0E2E48" opacity="0.88"/>
+  <rect x="295" y="290" width="210" height="44" rx="10" fill="#0E2E48"/>
+  <rect x="215" y="275" width="54" height="22" rx="10" fill="#104E78" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="531" y="275" width="54" height="22" rx="10" fill="#104E78" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="208" y="365" width="52" height="24" rx="6" fill="#0B2236"/>
+  <rect x="540" y="365" width="52" height="24" rx="6" fill="#0B2236"/>
+  <text x="40" y="52" fill="#879EAF" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="2">RINI CAR CARE • DEMO VEHICLE</text>
+  <text x="40" y="76" fill="#FFFFFF" font-family="sans-serif" font-size="13" opacity="0.8">FRONT STUDIO VIEW • HATCHBACK</text>
+</svg>

@@ -1,0 +1,102 @@
+/*
+ * Shared blue interaction styles: scrollbar, selectable cards, consent
+ * options and navigation items. Unlayered so it wins over Tailwind utilities.
+ * Fills stay translucent to keep the glass look.
+ */
+
+/* Scrollbar (vehicle brand and model lists) */
+.scrollbar-blue::-webkit-scrollbar {
+  width: 8px;
+}
+.scrollbar-blue::-webkit-scrollbar-track {
+  background: rgb(37 99 235 / 0.14);
+  border-radius: 999px;
+}
+.scrollbar-blue::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #60a5fa, #1d4ed8);
+  border-radius: 999px;
+}
+.scrollbar-blue::-webkit-scrollbar-thumb:hover {
+  background: #3b82f6;
+}
+/* Firefox. Kept separate: these properties would disable the rules above in Chrome. */
+@supports not selector(::-webkit-scrollbar) {
+  .scrollbar-blue {
+    scrollbar-width: thin;
+    scrollbar-color: #3b82f6 rgb(37 99 235 / 0.14);
+  }
+}
+
+/* Service and wash package cards */
+.select-card {
+  background: rgb(255 255 255 / 0.04);
+  border-color: rgb(255 255 255 / 0.15);
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+@media (hover: hover) {
+  .select-card:hover {
+    background: rgb(37 99 235 / 0.28);
+    border-color: #60a5fa;
+    box-shadow: 0 8px 22px -10px rgb(59 130 246 / 0.7);
+  }
+}
+.select-card[aria-pressed="true"],
+.select-card[aria-pressed="true"]:hover {
+  background: linear-gradient(135deg, rgb(29 78 216 / 0.88), rgb(3 105 161 / 0.82));
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 1px #93c5fd, 0 10px 26px -10px rgb(59 130 246 / 0.8);
+}
+.select-card:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Consent options below the cards */
+.select-option {
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.select-option:has(input:checked) {
+  background: rgb(37 99 235 / 0.42);
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 1px #60a5fa;
+}
+.select-option input:checked + div {
+  background: #2563eb;
+  border-color: #bfdbfe;
+}
+
+/* Top navigation items (desktop and mobile) */
+.nav-item {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  transition: background-color 0.25s, box-shadow 0.3s;
+}
+.nav-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 50%, #0369a1 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.nav-item:hover {
+  background-color: rgb(255 255 255 / 0.12);
+}
+.nav-item[aria-current="page"] {
+  box-shadow: 0 6px 18px -8px rgb(59 130 246 / 0.85);
+}
+.nav-item[aria-current="page"]::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-card,
+  .select-option,
+  .nav-item,
+  .nav-item::before {
+    transition: none;
+  }
+}

@@ -1,0 +1,69 @@
+/*
+ * Global glass card finish. Edit this file to change every card.
+ * Clear glass only: no blur and no opaque fill.
+ */
+:root {
+  --glass-fill: linear-gradient(135deg, rgb(255 255 255 / 0.08) 0%, rgb(255 255 255 / 0.01) 30%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.04) 100%);
+  --glass-radius: 1.5rem;
+  --glass-border: rgb(255 255 255 / 0.25);
+  --glass-border-hover: rgb(255 255 255 / 0.45);
+  --glass-shadow: 0 20px 50px -20px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.12);
+  --glass-text-shadow: 0 1px 3px rgb(0 0 0 / 0.85);
+  --glass-gloss: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.8);
+  --glass-sweep: rgb(255 255 255 / 0.1);
+}
+
+/* In a layer so utilities such as absolute or sticky can still win. */
+@layer components {
+  .glass-card {
+    position: relative;
+  }
+  .glass-card :where(button, input, select, textarea) {
+    text-shadow: none;
+  }
+}
+
+/* Unlayered so it overrides Tailwind colour, border and shadow utilities. */
+.glass-card {
+  isolation: isolate;
+  background: var(--glass-fill) transparent;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow);
+  text-shadow: var(--glass-text-shadow);
+  backdrop-filter: none;
+  transition: border-color 0.3s;
+}
+
+.glass-card:hover {
+  border-color: var(--glass-border-hover);
+}
+
+/* Reflections: sliding streak, bright top edge, top gloss. */
+.glass-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-image:
+    linear-gradient(102deg, transparent, var(--glass-sweep), transparent),
+    linear-gradient(90deg, transparent, var(--glass-edge), transparent),
+    linear-gradient(to bottom, var(--glass-gloss), transparent);
+  background-size: 25% 100%, calc(100% - 4rem) 1px, 100% 40%;
+  background-position: -44% 0, 50% 0, 0 0;
+  transition: background-position 0.7s ease-out;
+}
+
+.glass-card:hover::before {
+  background-position: 144% 0, 50% 0, 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card::before {
+    transition: none;
+  }
+}
