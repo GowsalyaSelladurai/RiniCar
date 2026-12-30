@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E2E48"/>
+      <stop offset="100%" stop-color="#14405F"/>
+    </linearGradient>
+    <linearGradient id="profile" x1="120" y1="180" x2="680" y2="350" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#879EAF"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <ellipse cx="400" cy="378" rx="310" ry="22" fill="#071826" opacity="0.6"/>
+  <path d="M120 310 C120 272 150 252 210 245 L295 186 C320 172 355 168 415 168 H495 C538 168 575 190 608 232 L668 248 C686 254 694 274 694 310 V338 H120 Z" fill="url(#profile)"/>
+  <path d="M305 192 L245 242 H435 V184 H350 C330 184 315 187 305 192 Z" fill="#0E2E48" opacity="0.9"/>
+  <path d="M448 184 H495 C526 184 555 202 580 236 L448 242 Z" fill="#0E2E48" opacity="0.9"/>
+  <circle cx="235" cy="340" r="46" fill="#0B2236" stroke="#879EAF" stroke-width="5"/>
+  <circle cx="235" cy="340" r="22" fill="#879EAF"/>
+  <circle cx="575" cy="340" r="46" fill="#0B2236" stroke="#879EAF" stroke-width="5"/>
+  <circle cx="575" cy="340" r="22" fill="#879EAF"/>
+  <text x="40" y="52" fill="#879EAF" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="2">RINI CAR CARE • DEMO VEHICLE</text>
+  <text x="40" y="76" fill="#FFFFFF" font-family="sans-serif" font-size="13" opacity="0.8">SIDE PROFILE INSPECTION VIEW</text>
+</svg>

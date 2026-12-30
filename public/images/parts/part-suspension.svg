@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <rect width="800" height="500" fill="#0E2E48"/>
+  <rect x="378" y="120" width="44" height="280" rx="12" fill="#879EAF"/>
+  <path d="M335 170 H465 L335 205 H465 L335 240 H465 L335 275 H465 L335 310 H465" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="350" y="340" width="100" height="55" rx="10" fill="#104E78" stroke="#FFFFFF" stroke-width="3"/>
+  <text x="40" y="52" fill="#879EAF" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="2">RINI CAR CARE • DEMO SPARE PART</text>
+  <text x="40" y="76" fill="#FFFFFF" font-family="sans-serif" font-size="13" opacity="0.85">SUSPENSION &amp; STRUT ASSEMBLY</text>
+</svg>

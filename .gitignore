@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Local source frame folders - not required for deployment
+/frames/
+/service/
+/wash/
+
+# Obsolete, unreferenced frame assets
+/public/frames/
+
+# Local source media - not required for deployment
+/*.jpg
+/*.png
+/*.mp4
+/*.pdf
+/final/
+
+

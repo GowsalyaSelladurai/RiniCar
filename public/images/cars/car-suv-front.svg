@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E2E48"/>
+      <stop offset="100%" stop-color="#104E78"/>
+    </linearGradient>
+    <linearGradient id="suv" x1="180" y1="140" x2="620" y2="370" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5EBF0"/>
+      <stop offset="100%" stop-color="#879EAF"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <ellipse cx="400" cy="405" rx="265" ry="30" fill="#071826" opacity="0.65"/>
+  <path d="M195 270 L235 170 C248 145 276 135 312 135 H488 C524 135 552 145 565 170 L605 270 C618 282 622 308 622 342 V372 H178 V342 C178 308 182 282 195 270 Z" fill="url(#suv)"/>
+  <path d="M254 176 L276 148 H524 L546 176 L565 235 H235 Z" fill="#0E2E48" opacity="0.9"/>
+  <rect x="285" y="276" width="230" height="52" rx="12" fill="#0E2E48"/>
+  <rect x="202" y="266" width="60" height="22" rx="8" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="538" y="266" width="60" height="22" rx="8" fill="#FFFFFF" opacity="0.9"/>
+  <rect x="196" y="372" width="58" height="28" rx="7" fill="#0B2236"/>
+  <rect x="546" y="372" width="58" height="28" rx="7" fill="#0B2236"/>
+  <text x="40" y="52" fill="#879EAF" font-family="sans-serif" font-size="16" font-weight="700" letter-spacing="2">RINI CAR CARE • DEMO VEHICLE</text>
+  <text x="40" y="76" fill="#FFFFFF" font-family="sans-serif" font-size="13" opacity="0.8">FRONT STUDIO VIEW • SUV</text>
+</svg>
