@@ -357,7 +357,7 @@ export function TrackResultCard(props: TrackResultCardProps) {
             booking={record}
             isOpen={invoiceOpen}
             onClose={() => setInvoiceOpen(false)}
-            onOpenWhatsApp={(payload) => setWaPayload(payload)}
+            readOnly={true}
           />
           <WhatsAppPreviewModal
             isOpen={Boolean(waPayload)}

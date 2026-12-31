@@ -72,7 +72,7 @@ export function HowItWorksSection() {
             const Icon = item.icon;
             return (
               <StaggerItem key={item.step}>
-                <div className="glass-card relative h-full p-6 flex flex-col justify-between">
+                <div className="glass-card blue-hover relative h-full p-6 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between mb-4">
                       <div className="h-11 w-11 rounded-xl bg-[#0E2E48] text-white flex items-center justify-center">

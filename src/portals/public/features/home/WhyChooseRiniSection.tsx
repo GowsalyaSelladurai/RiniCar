@@ -70,7 +70,7 @@ export function WhyChooseRiniSection() {
             return (
               <StaggerItem key={pillar.title}>
                 <HoverLift className="h-full">
-                  <Card variant="default" padding="md" className="h-full">
+                  <Card variant="default" padding="md" className="blue-hover h-full">
                     <div className="h-11 w-11 rounded-xl bg-[#104E78]/10 text-white flex items-center justify-center mb-4">
                       <Icon className="h-5 w-5" />
                     </div>

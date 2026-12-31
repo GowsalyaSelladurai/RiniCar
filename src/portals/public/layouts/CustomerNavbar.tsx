@@ -133,15 +133,18 @@ export function CustomerNavbar() {
 
           {/* Desktop CTA + Mobile Toggle */}
           <div className="flex items-center gap-2.5">
-            <Link href="/service-booking" className="hidden sm:block">
-              <Button
-                variant="primary"
-                size="sm"
-                leftIcon={<Wrench className="h-3.5 w-3.5" />}
-                className="h-10 px-4 text-xs sm:text-sm whitespace-nowrap"
-              >
-                Book Service
-              </Button>
+            <Link
+              href="/service-booking"
+              className={cn(
+                "relative isolate hidden sm:inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 xl:px-5 py-2.5 text-sm font-semibold text-white"
+              )}
+            >
+              <span
+                aria-hidden="true"
+                className={cn("absolute inset-0 -z-10 rounded-full", ACTIVE_PILL)}
+              />
+              <Wrench className="h-3.5 w-3.5" />
+              Book Service
             </Link>
 
             <button

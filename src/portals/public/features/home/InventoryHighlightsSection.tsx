@@ -176,7 +176,7 @@ export function InventoryHighlightsSection() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {previewParts.map((part) => (
               <HoverLift key={part.id}>
-                <Card variant="default" padding="md" className="h-full flex flex-col justify-between">
+                <Card variant="default" padding="md" className="blue-hover h-full flex flex-col justify-between">
                   <div>
                     <div className="flex items-start justify-between gap-3 mb-3">
                       <div className="flex items-center gap-2.5">

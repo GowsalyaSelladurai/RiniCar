@@ -1,5 +1,7 @@
+
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -7,27 +9,178 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Application invariant: There must only ever be exactly one AdminUser with role SUPER_ADMIN.
-// Enforce this in application logic (e.g. seed script and future user management services).
+// ==========================================
+// CUSTOMER MANAGEMENT
+// ==========================================
+
+model Customer {
+  id       Int    @id @default(autoincrement())
+  name     String
+  whatsapp String @unique
+
+  vehicles Vehicle[]
+  bookings ServiceBooking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// VEHICLE MANAGEMENT
+// ==========================================
+
+model Vehicle {
+  id           Int     @id @default(autoincrement())
+  customerId   Int
+  brand        String
+  model        String
+  registration String?
+  fuelType     String?
+  kmRun        Int?
+
+  customer Customer         @relation(fields: [customerId], references: [id])
+  bookings ServiceBooking[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// SERVICE BOOKING & JOB CARD
+// ==========================================
+
+model ServiceBooking {
+  id           Int    @id @default(autoincrement())
+  trackingCode String @unique
+
+  customerId Int
+  vehicleId  Int
+
+  servicesRequired String[]
+  notes            String?
+  whatsappConsent  Boolean
+
+  createdByRole String @default("CUSTOMER")
+  status        String @default("Registered")
+
+  // Job Card Details
+  estimatedDeliveryAt        DateTime?
+  nextRecommendedServiceDate DateTime?
+  reportedComplaints         String?
+
+  // Service Estimates
+  estimatedCompletionTime String?
+  estimatedCost           Float?
+  labourCost              Float?
+  partsTotal              Float?
+
+  // Admin Details
+  adminRemarks   String?
+  overrideReason String?
+
+  // Delivery Details
+  deliveryStatus String    @default("Pending")
+  completedAt    DateTime?
+  deliveredAt    DateTime?
+
+  // Feedback Details
+  feedbackToken       String?   @unique
+  feedbackRequestedAt DateTime?
+
+  // Structured Job Card Data
+  serviceItems Json?
+
+  // Vehicle Photos
+  jobCardPhotos Json?
+
+  // Service Billing Data
+  billing Json?
+
+  // Invoice History
+  invoiceHistory Json?
+
+  // Professional Job Card Information
+  jobCardDetails Json?
+
+  // Workshop Assignment Information
+  workshopAssignment Json?
+
+  // Vehicle Inspection Information
+  inspectionData Json?
+
+  // Customer Approval Information
+  customerApproval Json?
+
+  // Final Quality Check Information
+  qualityCheck Json?
+
+  // Vehicle Delivery Information
+  deliveryDetails Json?
+
+  // Relations
+  customer Customer @relation(fields: [customerId], references: [id])
+  vehicle  Vehicle  @relation(fields: [vehicleId], references: [id])
+
+  statusHistory ServiceStatusHistory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([customerId])
+  @@index([vehicleId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// ==========================================
+// SERVICE STATUS HISTORY
+// ==========================================
+
+model ServiceStatusHistory {
+  id           Int      @id @default(autoincrement())
+  trackingCode String
+  status       String
+  remarks      String?
+  updatedBy    String
+  timestamp    DateTime @default(now())
+
+  booking ServiceBooking @relation(fields: [trackingCode], references: [trackingCode], onDelete: Cascade)
+
+  @@index([trackingCode])
+  @@index([timestamp])
+}
+
+// ==========================================
+// ADMIN MANAGEMENT
+// ==========================================
+
 model AdminUser {
-  id             String               @id @default(cuid())
-  username       String               @unique
-  email          String               @unique
-  whatsappNumber String               @unique
+  id             String      @id @default(cuid())
+  username       String      @unique
+  email          String      @unique
+  whatsappNumber String      @unique
   fullName       String
   passwordHash   String?
-  role           AdminRole
-  status         AdminStatus          @default(PENDING)
-  active         Boolean              @default(true)
-  lastLoginAt    DateTime?
-  createdById    String?
-  tokenVersion   Int                  @default(0)
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
-  setupTokens    PasswordSetupToken[]
-  activityLogs   ActivityLog[]
-  loginOtps      AdminLoginOtp[]
+
+  role   AdminRole
+  status AdminStatus @default(PENDING)
+  active Boolean     @default(true)
+
+  lastLoginAt  DateTime?
+  createdById  String?
+  tokenVersion Int       @default(0)
+
+  setupTokens  PasswordSetupToken[]
+  activityLogs ActivityLog[]
+  loginOtps    AdminLoginOtp[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
+
+// ==========================================
+// ADMIN ROLES
+// ==========================================
 
 enum AdminRole {
   SUPER_ADMIN
@@ -40,27 +193,44 @@ enum AdminStatus {
   DEACTIVATED
 }
 
+// ==========================================
+// PASSWORD SETUP
+// ==========================================
+
 model PasswordSetupToken {
   id          String    @id @default(cuid())
   adminUserId String
-  adminUser   AdminUser @relation(fields: [adminUserId], references: [id])
-  tokenHash   String    @unique
-  expiresAt   DateTime
-  usedAt      DateTime?
-  createdAt   DateTime  @default(now())
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id])
+
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+
+  createdAt DateTime @default(now())
 }
 
+// ==========================================
+// ADMIN ACTIVITY LOGS
+// ==========================================
+
 model ActivityLog {
-  id          String     @id @default(cuid())
+  id          String  @id @default(cuid())
   adminUserId String?
-  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id])
   adminName   String
   action      String
   targetType  String?
   targetId    String?
   details     String?
-  createdAt   DateTime   @default(now())
+
+  adminUser AdminUser? @relation(fields: [adminUserId], references: [id])
+
+  createdAt DateTime @default(now())
 }
+
+// ==========================================
+// ADMIN LOGIN OTP
+// ==========================================
 
 enum OtpPurpose {
   LOGIN
@@ -70,11 +240,14 @@ enum OtpPurpose {
 model AdminLoginOtp {
   id          String     @id @default(cuid())
   adminUserId String
-  adminUser   AdminUser  @relation(fields: [adminUserId], references: [id])
   purpose     OtpPurpose @default(LOGIN)
-  codeHash    String
-  expiresAt   DateTime
-  usedAt      DateTime?
-  attempts    Int        @default(0)
-  createdAt   DateTime   @default(now())
+
+  adminUser AdminUser @relation(fields: [adminUserId], references: [id])
+
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  attempts  Int       @default(0)
+
+  createdAt DateTime @default(now())
 }

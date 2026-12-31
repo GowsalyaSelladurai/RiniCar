@@ -146,7 +146,7 @@ export function UsedCarDetailView({ slug }: UsedCarDetailViewProps) {
             <div className="lg:col-span-7 space-y-6">
               <UsedCarGallery images={car.images} carTitle={carTitle} />
 
-              <Card variant="default" padding="lg">
+              <Card variant="default" padding="lg" className="blue-hover">
                 <CardHeader>
                   <CardTitle className="text-lg text-white">
                     Vehicle Overview

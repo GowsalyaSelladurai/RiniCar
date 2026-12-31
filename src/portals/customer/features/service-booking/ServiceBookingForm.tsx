@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -14,21 +15,22 @@ import {
   User,
   Wrench,
 } from "lucide-react";
+
 import { ServiceTypeOption } from "@shared/enums";
-import type { JobCardPhotos } from "@shared/types";
+import type { JobCardPhotos, ServiceRequest } from "@shared/types";
 import { SERVICE_OPTIONS } from "@shared/constants/workflows";
 import { cn } from "@shared/utils/cn";
 import { normalizeIndianMobile } from "@shared/utils/formatters";
+
 import {
   normalizeRegistrationNumber,
   validateServiceBookingForm,
   type ServiceBookingFieldErrors,
   type ServiceBookingFormValues,
 } from "@shared/utils/validators";
-import {
-  useAppStore,
-  type CreateServiceBookingResult,
-} from "@shared/context/AppStoreContext";
+
+import type { CreateServiceBookingResult } from "@shared/context/AppStoreContext";
+
 import {
   Badge,
   Button,
@@ -42,6 +44,7 @@ import {
   Textarea,
   useToast,
 } from "@shared/components/ui";
+
 import { JobCardPhotosInput } from "@shared/components/common/JobCardPhotosInput";
 import { VehicleSelector } from "@shared/components/common/VehicleSelector";
 
@@ -89,11 +92,16 @@ const SERVICE_META: Record<
 };
 
 interface ServiceBookingFormProps {
-  onSuccess: (result: Required<Pick<CreateServiceBookingResult, "booking" | "whatsappPreview">>) => void;
+  onSuccess: (
+    result: Required<
+      Pick<CreateServiceBookingResult, "booking" | "whatsappPreview">
+    >
+  ) => void;
 }
 
-export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
-  const { createServiceBooking } = useAppStore();
+export function ServiceBookingForm({
+  onSuccess,
+}: ServiceBookingFormProps) {
   const { showToast } = useToast();
 
   const [values, setValues] = useState<ServiceBookingFormValues>({
@@ -109,41 +117,54 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
     notes: "",
     whatsappConsent: false,
   });
-  const [vehiclePhotos, setVehiclePhotos] = useState<JobCardPhotos>({});
 
+  const [vehiclePhotos, setVehiclePhotos] = useState<JobCardPhotos>({});
   const [errors, setErrors] = useState<ServiceBookingFieldErrors>({});
   const [antiSpamChecked, setAntiSpamChecked] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Optional Mock OTP verification state
+  // Mock OTP
   const [otpRequested, setOtpRequested] = useState(false);
   const [otpCode, setOtpCode] = useState("");
   const [otpVerified, setOtpVerified] = useState(false);
 
+  // Service selection
   const toggleService = (option: ServiceTypeOption) => {
     setValues((prev) => {
       const exists = prev.servicesRequired.includes(option);
+
       const next = exists
         ? prev.servicesRequired.filter((item) => item !== option)
         : [...prev.servicesRequired, option];
+
       return { ...prev, servicesRequired: next };
     });
+
     if (errors.servicesRequired) {
-      setErrors((prev) => ({ ...prev, servicesRequired: undefined }));
+      setErrors((prev) => ({
+        ...prev,
+        servicesRequired: undefined,
+      }));
     }
   };
 
+  // Request OTP
   const handleRequestMockOtp = () => {
     const digits = normalizeIndianMobile(values.whatsappNumber);
+
     if (!/^[6-9]\d{9}$/.test(digits)) {
       setErrors((prev) => ({
         ...prev,
-        whatsappNumber: "Enter a valid 10-digit mobile number before requesting OTP.",
+        whatsappNumber:
+          "Enter a valid 10-digit mobile number before requesting OTP.",
       }));
       return;
     }
+
     setOtpRequested(true);
     setOtpVerified(false);
+    setOtpCode("");
+
     showToast({
       type: "info",
       title: "Mock OTP Sent (DEMO)",
@@ -151,9 +172,11 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
     });
   };
 
+  // Verify OTP
   const handleVerifyMockOtp = () => {
     if (otpCode.trim() === "4821") {
       setOtpVerified(true);
+
       showToast({
         type: "success",
         title: "Number Verified (DEMO)",
@@ -168,79 +191,191 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Database-connected booking submission
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (isSubmitting) return;
 
-    const validation = validateServiceBookingForm(values, antiSpamChecked);
+    const validation = validateServiceBookingForm(
+      values,
+      antiSpamChecked
+    );
+
     if (!validation.isValid) {
       setErrors(validation.errors);
+
       showToast({
         type: "error",
         title: "Please check the form",
         description: "Fix the highlighted fields before submitting.",
       });
+
       return;
     }
 
     setErrors({});
     setIsSubmitting(true);
 
-    // Brief simulated processing state for responsive UX
-    setTimeout(() => {
-      const combinedCarModel = `${(values.vehicleBrand ?? "").trim()} ${(values.vehicleModel ?? "").trim()}`.trim() || values.carModel.trim();
-      const result = createServiceBooking({
-        customerName: values.customerName,
-        whatsappNumber: values.whatsappNumber,
-        carModel: combinedCarModel,
+    try {
+      const normalizedMobile = normalizeIndianMobile(
+        values.whatsappNumber
+      );
+
+      const normalizedRegistration = normalizeRegistrationNumber(
+        values.registrationNumber ?? ""
+      );
+
+      const response = await fetch("/api/customer/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          customerName: values.customerName.trim(),
+          whatsappNumber: normalizedMobile,
+          vehicleBrand: values.vehicleBrand,
+          vehicleModel: values.vehicleModel,
+          fuelType: values.fuelType,
+          registrationNumber: normalizedRegistration,
+          kmRun: values.kmRun
+            ? Number(values.kmRun)
+            : undefined,
+          servicesRequired: values.servicesRequired,
+          notes: values.notes,
+          whatsappConsent: values.whatsappConsent,
+          createdByRole: "CUSTOMER",
+
+          // Preserve existing vehicle photo functionality
+          jobCardPhotos: vehiclePhotos,
+        }),
+      });
+
+      const contentType = response.headers.get("content-type");
+
+      if (!contentType?.includes("application/json")) {
+        throw new Error(
+          `Invalid API response. Please check the booking API route. Status: ${response.status}`
+        );
+      }
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.error || "Unable to create service booking."
+        );
+      }
+
+      const saved = data.booking;
+
+      if (!saved) {
+        throw new Error("Booking was not returned by the server.");
+      }
+
+      const carModel =
+        `${values.vehicleBrand} ${values.vehicleModel}`.trim() ||
+        values.carModel.trim();
+
+      // Convert database response to frontend ServiceRequest
+      const booking: ServiceRequest = {
+        id: String(saved.id),
+        trackingCode: saved.trackingCode,
+        customerId: String(saved.customerId),
+
+        customerName: values.customerName.trim(),
+        whatsappNumber: normalizedMobile,
+
+        carModel,
         vehicleBrand: values.vehicleBrand,
         vehicleModel: values.vehicleModel,
         fuelType: values.fuelType,
-        registrationNumber: values.registrationNumber,
-        kmRun: values.kmRun ? Number(values.kmRun) : undefined,
-        vehiclePhotos:
-          Object.values(vehiclePhotos).some(Boolean) ? vehiclePhotos : undefined,
+        registrationNumber: normalizedRegistration,
+
+        kmRun: values.kmRun
+          ? Number(values.kmRun)
+          : undefined,
+
+        vehiclePhotos: Object.values(vehiclePhotos).some(Boolean)
+          ? vehiclePhotos
+          : undefined,
+
         createdByRole: "CUSTOMER",
-        servicesRequired: values.servicesRequired,
-        notes: values.notes,
-        whatsappConsent: values.whatsappConsent,
-      });
 
-      setIsSubmitting(false);
+        servicesRequired: saved.servicesRequired,
+        notes: saved.notes || undefined,
+        whatsappConsent: saved.whatsappConsent,
+        status: saved.status,
 
-      if (!result.ok || !result.booking || !result.whatsappPreview) {
-        showToast({
-          type: "warning",
-          title: "Duplicate Booking Prevented",
-          description:
-            result.error ?? "This service booking was already submitted.",
-        });
-        return;
-      }
+        statusHistory: [
+          {
+            id: `log-${saved.id}`,
+            trackingCode: saved.trackingCode,
+            status: saved.status,
+            remarks:
+              "Service booking registered via Customer Portal.",
+            updatedBy: "Customer Portal",
+            timestamp: saved.createdAt,
+          },
+        ],
+
+        createdAt: saved.createdAt,
+        updatedAt: saved.updatedAt,
+      };
+
+      // WhatsApp message preview
+      const whatsappPreview =
+        `Hello ${booking.customerName}, your car service booking has been registered successfully at RINI CAR CARE.\n\n` +
+        `Vehicle: ${booking.carModel}\n` +
+        `Tracking Code: ${booking.trackingCode}\n` +
+        `Services: ${booking.servicesRequired.join(", ")}\n\n` +
+        "Thank you!";
 
       showToast({
         type: "success",
         title: "Service Booking Registered",
-        description: `Tracking code ${result.booking.trackingCode} generated.`,
+        description: `Tracking code ${booking.trackingCode} generated.`,
       });
 
       onSuccess({
-        booking: result.booking,
-        whatsappPreview: result.whatsappPreview,
+        booking,
+        whatsappPreview,
       });
-    }, 450);
+
+    } catch (error) {
+      console.error("Booking submission error:", error);
+
+      showToast({
+        type: "error",
+        title: "Booking Failed",
+        description:
+          error instanceof Error
+            ? error.message
+            : "Unable to submit your booking.",
+      });
+
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <Card variant="metallic" padding="lg">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <Badge variant="navy">Step 1 of 1 • No Login Required</Badge>
-          <Badge variant="silver">Generates CS- Tracking Code</Badge>
+          <Badge variant="navy">
+            Step 1 of 1 • No Login Required
+          </Badge>
+
+          <Badge variant="silver">
+            Generates CS- Tracking Code
+          </Badge>
         </div>
+
         <CardTitle className="text-2xl text-white pt-2">
           Book Your Car Service
         </CardTitle>
+
         <CardDescription>
           Fill in your vehicle and service details below to receive an instant
           tracking code.
@@ -248,7 +383,11 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
       </CardHeader>
 
       <CardContent>
-        <form onSubmit={handleSubmit} noValidate className="space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          className="space-y-6"
+        >
           {/* Customer Name & WhatsApp Number */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <Input
@@ -256,9 +395,16 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
               placeholder="e.g. Rajesh Kumar"
               value={values.customerName}
               onChange={(e) => {
-                setValues((prev) => ({ ...prev, customerName: e.target.value }));
+                setValues((prev) => ({
+                  ...prev,
+                  customerName: e.target.value,
+                }));
+
                 if (errors.customerName) {
-                  setErrors((prev) => ({ ...prev, customerName: undefined }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    customerName: undefined,
+                  }));
                 }
               }}
               error={errors.customerName}
@@ -275,16 +421,29 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                 inputMode="numeric"
                 value={values.whatsappNumber}
                 onChange={(e) => {
-                  const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 10);
-                  setValues((prev) => ({ ...prev, whatsappNumber: digitsOnly }));
+                  const digitsOnly = e.target.value
+                    .replace(/\D/g, "")
+                    .slice(0, 10);
+
+                  setValues((prev) => ({
+                    ...prev,
+                    whatsappNumber: digitsOnly,
+                  }));
+
                   setOtpVerified(false);
+
                   if (errors.whatsappNumber) {
-                    setErrors((prev) => ({ ...prev, whatsappNumber: undefined }));
+                    setErrors((prev) => ({
+                      ...prev,
+                      whatsappNumber: undefined,
+                    }));
                   }
                 }}
                 error={errors.whatsappNumber}
                 leftIcon={
-                  <span className="text-xs font-bold text-white">+91</span>
+                  <span className="text-xs font-bold text-white">
+                    +91
+                  </span>
                 }
                 rightElement={
                   otpVerified ? (
@@ -313,10 +472,15 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                     maxLength={4}
                     placeholder="Enter 4821"
                     value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) =>
+                      setOtpCode(
+                        e.target.value.replace(/\D/g, "")
+                      )
+                    }
                     className="h-9 w-full rounded-lg bg-white/[0.06]/[0.06] border border-white/15 px-3 text-xs font-mono text-white focus:outline-none focus:border-[#104E78]"
                     aria-label="Mock OTP code"
                   />
+
                   <Button
                     type="button"
                     size="sm"
@@ -330,7 +494,7 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
             </div>
           </div>
 
-          {/* Job Card Vehicle Details */}
+          {/* Vehicle Details */}
           <div className="space-y-4">
             <VehicleSelector
               value={{
@@ -344,8 +508,10 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                   vehicleBrand: next.vehicleBrand,
                   vehicleModel: next.vehicleModel,
                   fuelType: next.fuelType,
-                  carModel: `${next.vehicleBrand} ${next.vehicleModel}`.trim(),
+                  carModel:
+                    `${next.vehicleBrand} ${next.vehicleModel}`.trim(),
                 }));
+
                 if (
                   errors.vehicleBrand ||
                   errors.vehicleModel ||
@@ -370,8 +536,15 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                 placeholder="e.g. TN30AB2000"
                 value={values.registrationNumber ?? ""}
                 onChange={(e) => {
-                  const reg = normalizeRegistrationNumber(e.target.value);
-                  setValues((prev) => ({ ...prev, registrationNumber: reg }));
+                  const reg = normalizeRegistrationNumber(
+                    e.target.value
+                  );
+
+                  setValues((prev) => ({
+                    ...prev,
+                    registrationNumber: reg,
+                  }));
+
                   if (errors.registrationNumber) {
                     setErrors((prev) => ({
                       ...prev,
@@ -383,6 +556,7 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                 maxLength={10}
                 required
               />
+
               <Input
                 label="KM Run / Odometer Reading"
                 placeholder="e.g. 30500"
@@ -391,9 +565,16 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                 max={1000000}
                 value={values.kmRun ?? ""}
                 onChange={(e) => {
-                  setValues((prev) => ({ ...prev, kmRun: e.target.value }));
+                  setValues((prev) => ({
+                    ...prev,
+                    kmRun: e.target.value,
+                  }));
+
                   if (errors.kmRun) {
-                    setErrors((prev) => ({ ...prev, kmRun: undefined }));
+                    setErrors((prev) => ({
+                      ...prev,
+                      kmRun: undefined,
+                    }));
                   }
                 }}
                 error={errors.kmRun}
@@ -402,13 +583,16 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
               />
             </div>
 
+            {/* Quick Pick */}
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] font-medium text-white mr-1">
                 Quick pick:
               </span>
+
               {POPULAR_CAR_MODELS.map((preset) => {
                 const [brand, ...rest] = preset.split(" ");
                 const model = rest.join(" ");
+
                 return (
                   <button
                     key={preset}
@@ -420,6 +604,7 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                         vehicleModel: model,
                         carModel: preset,
                       }));
+
                       setErrors((prev) => ({
                         ...prev,
                         vehicleBrand: undefined,
@@ -441,18 +626,20 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
             </div>
           </div>
 
-          {/* Optional 6-Angle Vehicle Photos */}
+          {/* Vehicle Photos */}
           <JobCardPhotosInput
             value={vehiclePhotos}
             onChange={setVehiclePhotos}
           />
 
-          {/* Service Required (Multi-Select) */}
+          {/* Service Required */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <label className="block text-sm font-medium text-white">
-                Service Required <span className="text-red-500">*</span>
+                Service Required{" "}
+                <span className="text-red-500">*</span>
               </label>
+
               <span className="text-xs text-white">
                 {values.servicesRequired.length} selected
               </span>
@@ -460,7 +647,9 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {SERVICE_OPTIONS.map((option) => {
-                const selected = values.servicesRequired.includes(option);
+                const selected =
+                  values.servicesRequired.includes(option);
+
                 const meta = SERVICE_META[option];
 
                 return (
@@ -479,16 +668,19 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                           : "bg-white/[0.06] text-white"
                       )}
                     >
-                      {selected ? <Check className="h-4 w-4" /> : meta.icon}
+                      {selected ? (
+                        <Check className="h-4 w-4" />
+                      ) : (
+                        meta.icon
+                      )}
                     </div>
+
                     <div className="min-w-0">
-                      <p className="text-sm font-bold leading-tight">{option}</p>
-                      <p
-                        className={cn(
-                          "text-[11px] mt-0.5 leading-snug",
-                          selected ? "text-white" : "text-white"
-                        )}
-                      >
+                      <p className="text-sm font-bold leading-tight">
+                        {option}
+                      </p>
+
+                      <p className="text-[11px] mt-0.5 leading-snug text-white">
                         {meta.subtitle}
                       </p>
                     </div>
@@ -496,6 +688,7 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                 );
               })}
             </div>
+
             {errors.servicesRequired && (
               <p className="text-xs font-medium text-white">
                 {errors.servicesRequired}
@@ -509,30 +702,39 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
             placeholder="Describe any unusual noise, warning lights, preferred drop-off time, or specific instructions..."
             value={values.notes}
             onChange={(e) =>
-              setValues((prev) => ({ ...prev, notes: e.target.value }))
+              setValues((prev) => ({
+                ...prev,
+                notes: e.target.value,
+              }))
             }
             rows={3}
             maxLength={500}
           />
 
-          {/* Anti-spam / Human Verification */}
+          {/* Anti Spam */}
           <div className="select-option rounded-xl bg-white/[0.06] border border-white/12 p-4 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-white">
                 <ShieldCheck className="h-4 w-4 text-white" />
                 Anti-Spam Check (Demo)
               </span>
+
               <Badge variant="silver" size="sm">
                 Frontend Guard
               </Badge>
             </div>
+
             <Checkbox
               label="I confirm this is a genuine service request and not an automated submission."
               checked={antiSpamChecked}
               onChange={(e) => {
                 setAntiSpamChecked(e.target.checked);
+
                 if (errors.antiSpam) {
-                  setErrors((prev) => ({ ...prev, antiSpam: undefined }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    antiSpam: undefined,
+                  }));
                 }
               }}
               error={errors.antiSpam}
@@ -545,7 +747,9 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
               label={
                 <span className="inline-flex items-center gap-1.5">
                   <MessageCircle className="h-4 w-4 text-emerald-600 inline shrink-0" />
-                  <span>I agree to receive updates on WhatsApp</span>
+                  <span>
+                    I agree to receive updates on WhatsApp
+                  </span>
                 </span>
               }
               description="Receive your tracking code and stage-by-stage workshop notifications (simulated preview in frontend demo)."
@@ -555,14 +759,19 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
                   ...prev,
                   whatsappConsent: e.target.checked,
                 }));
+
                 if (errors.whatsappConsent) {
-                  setErrors((prev) => ({ ...prev, whatsappConsent: undefined }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    whatsappConsent: undefined,
+                  }));
                 }
               }}
               error={errors.whatsappConsent}
             />
           </div>
 
+          {/* Submit */}
           <Button
             type="submit"
             variant="primary"
@@ -571,7 +780,9 @@ export function ServiceBookingForm({ onSuccess }: ServiceBookingFormProps) {
             isLoading={isSubmitting}
             leftIcon={<Wrench className="h-4 w-4" />}
           >
-            {isSubmitting ? "Registering Booking..." : "Submit Service Booking"}
+            {isSubmitting
+              ? "Registering Booking..."
+              : "Submit Service Booking"}
           </Button>
         </form>
       </CardContent>

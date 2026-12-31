@@ -1,3 +1,4 @@
+
 import type {
   CarAvailability,
   EnquiryStatus,
@@ -38,6 +39,41 @@ export interface JobCardPhotos {
   bottom?: string;
   rightSide?: string;
   leftSide?: string;
+}
+
+// Professional Job Card data
+export interface JobCardDraft {
+  customerEmail: string;
+  customerAddress: string;
+  transmission: string;
+  vin: string;
+
+  labourRows: any[];
+  partRows: any[];
+
+  serviceAdvisor: string;
+  assignedTechnician: string;
+  receivedDate: string;
+  expectedDelivery: string;
+
+  inspection: Record<string, string>;
+  inspectionNotes: string;
+  technicianObservations: string;
+  additionalWork: string;
+
+  approvalStatus: string;
+  approvalDate: string;
+  approvalNotes: string;
+
+  qualityChecks: Record<string, boolean>;
+  qualityInspector: string;
+  qualityRemarks: string;
+
+  deliveryDate: string;
+  deliveredBy: string;
+  customerReceivedVehicle: boolean;
+  customerReceivedInvoice: boolean;
+  nextServiceInfo: string;
 }
 
 export type VehicleFuelType =
@@ -148,7 +184,12 @@ export interface ServiceRequest {
   fuelType?: string;
   registrationNumber?: string;
   kmRun?: number;
+
   vehiclePhotos?: JobCardPhotos;
+
+  // Professional Job Card information
+  jobCardDraft?: JobCardDraft;
+
   preExistingDamages?: PreExistingDamageEntry[];
   estimatedDeliveryAt?: string;
   nextRecommendedServiceDate?: string;

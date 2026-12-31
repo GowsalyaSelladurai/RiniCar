@@ -1,3 +1,4 @@
+
 "use client";
 
 import React from "react";
@@ -14,11 +15,6 @@ interface TrackSearchFormProps {
   validationError?: string;
   mobileError?: string;
 }
-
-const DEMO_CODES = [
-  { code: "CS-8K4M2Q9P", label: "Demo Service" },
-  { code: "CW-7N3P5R2X", label: "Demo Wash" },
-];
 
 export function TrackSearchForm({
   trackingCode,
@@ -42,9 +38,11 @@ export function TrackSearchForm({
           <div className="md:col-span-6">
             <Input
               label="Tracking Code"
-              placeholder="e.g. CS-8K4M2Q9P or CW-7N3P5R2X"
+              placeholder="e.g. CS-149281"
               value={trackingCode}
-              onChange={(e) => onTrackingCodeChange(e.target.value.toUpperCase())}
+              onChange={(e) =>
+                onTrackingCodeChange(e.target.value.toUpperCase())
+              }
               leftIcon={<KeyRound className="h-4 w-4" />}
               className="font-mono uppercase tracking-wider"
               error={validationError}
@@ -55,12 +53,14 @@ export function TrackSearchForm({
           <div className="md:col-span-4">
             <Input
               label="Last 4 Digits of Mobile"
-              placeholder="e.g. 3210"
+              placeholder="e.g. 3219"
               inputMode="numeric"
               maxLength={4}
               value={lastFourMobile}
               onChange={(e) =>
-                onLastFourChange(e.target.value.replace(/\D/g, "").slice(0, 4))
+                onLastFourChange(
+                  e.target.value.replace(/\D/g, "").slice(0, 4)
+                )
               }
               leftIcon={<Smartphone className="h-4 w-4" />}
               className="font-mono tracking-widest"
@@ -86,25 +86,11 @@ export function TrackSearchForm({
 
         <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-white/10">
           <Badge variant="info" size="sm">
-            DEMO
+            LIVE
           </Badge>
           <span className="text-xs text-white">
-            Sample tracking codes:
+            Enter your booking tracking code.
           </span>
-          {DEMO_CODES.map((item) => (
-            <button
-              key={item.code}
-              type="button"
-              onClick={() => {
-                onTrackingCodeChange(item.code);
-                onLastFourChange("");
-              }}
-              className="inline-flex items-center gap-1.5 rounded-full bg-white/[0.06] hover:bg-[#0E2E48] hover:text-white text-white border border-white/12 px-3 py-1 text-xs font-medium transition-colors cursor-pointer"
-            >
-              <span className="font-mono font-semibold">{item.code}</span>
-              <span className="opacity-75">({item.label})</span>
-            </button>
-          ))}
         </div>
       </form>
     </Card>

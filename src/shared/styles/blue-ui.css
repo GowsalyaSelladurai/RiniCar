@@ -34,7 +34,8 @@
   transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 @media (hover: hover) {
-  .select-card:hover {
+  .select-card:hover ,
+  .glass-card.blue-hover:hover {
     background: rgb(37 99 235 / 0.28);
     border-color: #60a5fa;
     box-shadow: 0 8px 22px -10px rgb(59 130 246 / 0.7);
@@ -49,6 +50,11 @@
 .select-card:focus-visible {
   outline: 2px solid #93c5fd;
   outline-offset: 2px;
+}
+
+/* Glass cards that share the service card hover (add the blue-hover class) */
+.glass-card.blue-hover {
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 /* Consent options below the cards */

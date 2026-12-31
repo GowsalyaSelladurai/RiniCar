@@ -1,6 +1,7 @@
+
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -12,18 +13,23 @@ import {
   Star,
   Wrench,
 } from "lucide-react";
-import { ServiceStatus } from "@shared/enums";
+
+import { ServiceStatus, ServiceTypeOption } from "@shared/enums";
 import {
   SERVICE_SPECIAL_STATUSES,
   SERVICE_STATUS_FLOW,
 } from "@shared/constants/workflows";
+
 import type { ServiceRequest } from "@shared/types";
+
 import {
   formatDateTime,
   formatFullIndianMobile,
 } from "@shared/utils/formatters";
+
 import { buildFeedbackRequestWhatsAppPreview } from "@shared/utils/tracking";
 import { useAppStore } from "@shared/context/AppStoreContext";
+
 import {
   Badge,
   Button,
@@ -33,17 +39,22 @@ import {
   Skeleton,
   type SelectOption,
 } from "@shared/components/ui";
+
 import { PageTransition } from "@shared/components/motion/MotionPrimitives";
+
 import {
   WhatsAppPreviewModal,
   type WhatsAppPreviewPayload,
 } from "@shared/components/common/WhatsAppPreviewModal";
+
 import {
   getServiceStatusBadgeVariant,
   ServiceDetailModal,
 } from "./ServiceDetailModal";
+
 import { ServiceUpdateModal } from "./ServiceUpdateModal";
 import { AdminWalkInBookingModal } from "./AdminWalkInBookingModal";
+
 import { ServiceInvoiceModal } from "@shared/components/invoice/ServiceInvoiceModal";
 
 const PAGE_SIZE = 10;
@@ -61,32 +72,264 @@ const SORT_OPTIONS: SelectOption[] = [
   { label: "Oldest First", value: "oldest" },
 ];
 
+interface AdminServiceApiRecord {
+  id: string | number;
+  trackingCode: string;
+  customerId: string | number;
+
+  customerName: string;
+  whatsappNumber: string;
+
+  carModel: string;
+  vehicleBrand?: string | null;
+  vehicleModel?: string | null;
+  fuelType?: string | null;
+  registrationNumber?: string | null;
+  kmRun?: number | null;
+
+  servicesRequired?: string[] | null;
+  notes?: string | null;
+  whatsappConsent?: boolean;
+
+  status: string;
+  statusHistory?: ServiceRequest["statusHistory"];
+
+  estimatedDeliveryAt?: string | null;
+  nextRecommendedServiceDate?: string | null;
+
+  reportedComplaints?: string | null;
+  estimatedCompletionTime?: string | null;
+
+  estimatedCost?: number | null;
+  labourCost?: number | null;
+  partsTotal?: number | null;
+
+  adminRemarks?: string | null;
+
+  deliveryStatus?: ServiceRequest["deliveryStatus"];
+
+  completedAt?: string | null;
+  deliveredAt?: string | null;
+
+  feedbackToken?: string | null;
+  feedbackRequestedAt?: string | null;
+
+  serviceItems?: ServiceRequest["serviceItems"];
+  billing?: ServiceRequest["billing"];
+  invoiceHistory?: ServiceRequest["invoiceHistory"];
+
+  createdAt: string;
+  updatedAt: string;
+  createdByRole?: string;
+}
+
+/**
+ * Converts the PostgreSQL API response into the frontend ServiceRequest type.
+ * Billing information is deliberately included so it is not lost during mapping.
+ */
+function mapApiServiceToRequest(
+  item: AdminServiceApiRecord
+): ServiceRequest {
+  return {
+    id: String(item.id),
+
+    trackingCode: String(item.trackingCode),
+    customerId: String(item.customerId),
+
+    customerName: String(item.customerName ?? ""),
+    whatsappNumber: String(item.whatsappNumber ?? ""),
+
+    carModel: String(item.carModel ?? ""),
+
+    vehicleBrand: String(item.vehicleBrand ?? ""),
+    vehicleModel: String(item.vehicleModel ?? ""),
+    fuelType: String(item.fuelType ?? ""),
+    registrationNumber: String(item.registrationNumber ?? ""),
+
+    kmRun:
+      item.kmRun == null
+        ? undefined
+        : Number(item.kmRun),
+
+    servicesRequired: Array.isArray(item.servicesRequired)
+      ? (item.servicesRequired as ServiceTypeOption[])
+      : [],
+
+    notes: String(item.notes ?? ""),
+    whatsappConsent: Boolean(item.whatsappConsent),
+
+    status: String(item.status) as ServiceStatus,
+
+    statusHistory: Array.isArray(item.statusHistory)
+      ? item.statusHistory
+      : [],
+
+    estimatedDeliveryAt:
+      item.estimatedDeliveryAt ?? undefined,
+
+    nextRecommendedServiceDate:
+      item.nextRecommendedServiceDate ?? undefined,
+
+    reportedComplaints:
+      item.reportedComplaints ?? undefined,
+
+    estimatedCompletionTime:
+      item.estimatedCompletionTime ?? undefined,
+
+    estimatedCost:
+      item.estimatedCost == null
+        ? undefined
+        : Number(item.estimatedCost),
+
+    labourCost:
+      item.labourCost == null
+        ? undefined
+        : Number(item.labourCost),
+
+    partsTotal:
+      item.partsTotal == null
+        ? undefined
+        : Number(item.partsTotal),
+
+    adminRemarks:
+      item.adminRemarks ?? undefined,
+
+    deliveryStatus:
+      item.deliveryStatus,
+ 
+    completedAt:
+      item.completedAt ?? undefined,
+
+    deliveredAt:
+      item.deliveredAt ?? undefined,
+
+    feedbackToken:
+      item.feedbackToken ?? undefined,
+
+    feedbackRequestedAt:
+      item.feedbackRequestedAt ?? undefined,
+
+    // Important: Preserve database billing information.
+    serviceItems:
+      item.serviceItems,
+
+    billing:
+      item.billing,
+
+    invoiceHistory:
+      item.invoiceHistory,
+
+    createdAt: String(item.createdAt),
+    updatedAt: String(item.updatedAt),
+
+    createdByRole:
+      item.createdByRole === "ADMIN_WALK_IN"
+        ? "ADMIN_WALK_IN"
+        : "CUSTOMER",
+  };
+}
+
 export function AdminServicesView() {
-  const { isHydrated, serviceRequests, serviceFeedbacks } = useAppStore();
+  // Feedback continues using the existing AppStore.
+  const { serviceFeedbacks } = useAppStore();
+
+  // Service bookings and billing are loaded from PostgreSQL.
+  const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
+
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
+
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
+
   const [page, setPage] = useState(1);
 
-  const [detailTarget, setDetailTarget] = useState<ServiceRequest | null>(null);
-  const [updateTarget, setUpdateTarget] = useState<ServiceRequest | null>(null);
-  const [invoiceTarget, setInvoiceTarget] = useState<ServiceRequest | null>(null);
-  const [walkInOpen, setWalkInOpen] = useState(false);
-  const [waPayload, setWaPayload] = useState<WhatsAppPreviewPayload | null>(
-    null
-  );
+  const [detailTarget, setDetailTarget] =
+    useState<ServiceRequest | null>(null);
 
+  const [updateTarget, setUpdateTarget] =
+    useState<ServiceRequest | null>(null);
+
+  const [invoiceTarget, setInvoiceTarget] =
+    useState<ServiceRequest | null>(null);
+
+  const [walkInOpen, setWalkInOpen] = useState(false);
+
+  const [waPayload, setWaPayload] =
+    useState<WhatsAppPreviewPayload | null>(null);
+
+  // Fetch service bookings and billing from database.
+  useEffect(() => {
+    let active = true;
+
+    async function fetchServices() {
+      try {
+        setIsLoading(true);
+        setLoadError("");
+
+        const response = await fetch("/api/admin/services", {
+          method: "GET",
+          cache: "no-store",
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || "Unable to load service bookings."
+          );
+        }
+
+        const records: AdminServiceApiRecord[] =
+          Array.isArray(data.services)
+            ? data.services
+            : [];
+
+        const mappedServices = records.map(mapApiServiceToRequest);
+
+        if (active) {
+          setServiceRequests(mappedServices);
+        }
+      } catch (error) {
+        console.error("Admin services fetch error:", error);
+
+        if (active) {
+          setLoadError(
+            error instanceof Error
+              ? error.message
+              : "Unable to load service bookings."
+          );
+        }
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    fetchServices();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Average customer rating.
   const avgRating =
     serviceFeedbacks.length > 0
       ? (
-          serviceFeedbacks.reduce((sum, f) => sum + f.rating, 0) /
-          serviceFeedbacks.length
+          serviceFeedbacks.reduce(
+            (sum, feedback) => sum + feedback.rating,
+            0
+          ) / serviceFeedbacks.length
         ).toFixed(1)
       : "0.0";
 
+  // Search, filter and sort.
   const filteredServices = useMemo(() => {
     const q = search.trim().toLowerCase();
 
@@ -94,20 +337,36 @@ export function AdminServicesView() {
       if (q) {
         const hay =
           `${req.trackingCode} ${req.customerName} ${req.carModel}`.toLowerCase();
+
         if (!hay.includes(q)) return false;
       }
-      if (statusFilter && req.status !== statusFilter) return false;
+
+      if (statusFilter && req.status !== statusFilter) {
+        return false;
+      }
 
       if (fromDate) {
-        const fromMs = new Date(`${fromDate}T00:00:00`).getTime();
+        const fromMs = new Date(
+          `${fromDate}T00:00:00`
+        ).getTime();
+
         const createdMs = new Date(req.createdAt).getTime();
-        if (!Number.isNaN(fromMs) && createdMs < fromMs) return false;
+
+        if (!Number.isNaN(fromMs) && createdMs < fromMs) {
+          return false;
+        }
       }
 
       if (toDate) {
-        const toMs = new Date(`${toDate}T23:59:59`).getTime();
+        const toMs = new Date(
+          `${toDate}T23:59:59`
+        ).getTime();
+
         const createdMs = new Date(req.createdAt).getTime();
-        if (!Number.isNaN(toMs) && createdMs > toMs) return false;
+
+        if (!Number.isNaN(toMs) && createdMs > toMs) {
+          return false;
+        }
       }
 
       return true;
@@ -116,21 +375,35 @@ export function AdminServicesView() {
     return [...list].sort((a, b) => {
       const timeA = new Date(a.createdAt).getTime();
       const timeB = new Date(b.createdAt).getTime();
-      return sortOrder === "newest" ? timeB - timeA : timeA - timeB;
+
+      return sortOrder === "newest"
+        ? timeB - timeA
+        : timeA - timeB;
     });
-  }, [serviceRequests, search, statusFilter, fromDate, toDate, sortOrder]);
+  }, [
+    serviceRequests,
+    search,
+    statusFilter,
+    fromDate,
+    toDate,
+    sortOrder,
+  ]);
 
   const totalPages = Math.max(
     1,
     Math.ceil(filteredServices.length / PAGE_SIZE)
   );
+
   const safePage = Math.min(page, totalPages);
+
   const paginated = filteredServices.slice(
     (safePage - 1) * PAGE_SIZE,
     safePage * PAGE_SIZE
   );
 
-  const hasFilters = Boolean(search || statusFilter || fromDate || toDate);
+  const hasFilters = Boolean(
+    search || statusFilter || fromDate || toDate
+  );
 
   const clearFilters = () => {
     setSearch("");
@@ -143,6 +416,7 @@ export function AdminServicesView() {
   return (
     <PageTransition>
       <div className="space-y-6">
+
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -150,16 +424,19 @@ export function AdminServicesView() {
               <Badge variant="navy" size="sm">
                 Service Workflow
               </Badge>
+
               <Badge variant="silver" size="sm">
                 {serviceRequests.length} Total Records
               </Badge>
             </div>
+
             <h1 className="text-white font-display text-2xl sm:text-3xl font-extrabold">
               Car Service Management
             </h1>
+
             <p className="text-sm text-white mt-1">
-              Inspect multi-brand service requests, update workshop stages, and
-              preview customer WhatsApp updates.
+              Inspect multi-brand service requests, update workshop stages,
+              and preview customer WhatsApp updates.
             </p>
           </div>
 
@@ -175,8 +452,13 @@ export function AdminServicesView() {
         </div>
 
         {/* Search & Filters */}
-        <Card variant="default" padding="md" className="space-y-4">
+        <Card
+          variant="default"
+          padding="md"
+          className="space-y-4"
+        >
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+
             <div className="md:col-span-4">
               <Input
                 label="Search Bookings"
@@ -189,6 +471,7 @@ export function AdminServicesView() {
                 leftIcon={<Search className="h-4 w-4" />}
               />
             </div>
+
             <div className="md:col-span-3">
               <Select
                 label="Service Status"
@@ -200,6 +483,7 @@ export function AdminServicesView() {
                 }}
               />
             </div>
+
             <div className="md:col-span-2">
               <Input
                 label="From Date"
@@ -211,6 +495,7 @@ export function AdminServicesView() {
                 }}
               />
             </div>
+
             <div className="md:col-span-2">
               <Input
                 label="To Date"
@@ -222,13 +507,16 @@ export function AdminServicesView() {
                 }}
               />
             </div>
+
             <div className="md:col-span-1">
               <Select
                 label="Sort"
                 options={SORT_OPTIONS}
                 value={sortOrder}
                 onChange={(e) =>
-                  setSortOrder(e.target.value as "newest" | "oldest")
+                  setSortOrder(
+                    e.target.value as "newest" | "oldest"
+                  )
                 }
               />
             </div>
@@ -261,9 +549,22 @@ export function AdminServicesView() {
           </div>
         </Card>
 
+        {/* API Error */}
+        {loadError && (
+          <Card variant="default" padding="md">
+            <p className="text-sm text-red-400">
+              {loadError}
+            </p>
+          </Card>
+        )}
+
         {/* Table / Mobile Cards */}
-        {!isHydrated ? (
-          <Card variant="default" padding="md" className="space-y-3">
+        {isLoading ? (
+          <Card
+            variant="default"
+            padding="md"
+            className="space-y-3"
+          >
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
             <Skeleton className="h-12 w-full" />
@@ -277,12 +578,15 @@ export function AdminServicesView() {
             <div className="mx-auto h-12 w-12 rounded-2xl bg-[#0E2E48]/10 text-white flex items-center justify-center mb-3">
               <Wrench className="h-6 w-6" />
             </div>
+
             <h2 className="font-display text-lg font-bold text-white">
               No Service Bookings Found
             </h2>
+
             <p className="text-sm text-white mt-1">
               Try adjusting your search query, status filter, or date range.
             </p>
+
             {hasFilters && (
               <div className="mt-4">
                 <Button
@@ -308,20 +612,40 @@ export function AdminServicesView() {
                 <table className="w-full text-left text-xs">
                   <thead className="bg-white/[0.06] border-b border-white/12 text-white">
                     <tr>
-                      <th className="py-3.5 px-4 font-bold">Tracking Code</th>
-                      <th className="py-3.5 px-4 font-bold">Customer</th>
-                      <th className="py-3.5 px-4 font-bold">Mobile</th>
-                      <th className="py-3.5 px-4 font-bold">Vehicle</th>
+                      <th className="py-3.5 px-4 font-bold">
+                        Tracking Code
+                      </th>
+
+                      <th className="py-3.5 px-4 font-bold">
+                        Customer
+                      </th>
+
+                      <th className="py-3.5 px-4 font-bold">
+                        Mobile
+                      </th>
+
+                      <th className="py-3.5 px-4 font-bold">
+                        Vehicle
+                      </th>
+
                       <th className="py-3.5 px-4 font-bold">
                         Requested Services
                       </th>
-                      <th className="py-3.5 px-4 font-bold">Booking Date</th>
-                      <th className="py-3.5 px-4 font-bold">Status</th>
+
+                      <th className="py-3.5 px-4 font-bold">
+                        Booking Date
+                      </th>
+
+                      <th className="py-3.5 px-4 font-bold">
+                        Status
+                      </th>
+
                       <th className="py-3.5 px-4 font-bold text-right">
                         Actions
                       </th>
                     </tr>
                   </thead>
+
                   <tbody className="divide-y divide-white/10">
                     {paginated.map((req) => (
                       <tr
@@ -331,22 +655,40 @@ export function AdminServicesView() {
                         <td className="py-3.5 px-4 font-mono font-bold text-white">
                           {req.trackingCode}
                         </td>
+
                         <td className="py-3.5 px-4 font-semibold text-white">
                           {req.customerName}
                         </td>
+
                         <td className="py-3.5 px-4 font-mono text-white">
-                          <a href={`tel:${formatFullIndianMobile(req.whatsappNumber).replace(/\s+/g, "")}`} className="hover:underline">{formatFullIndianMobile(req.whatsappNumber)}</a>
+                          <a
+                            href={`tel:${formatFullIndianMobile(
+                              req.whatsappNumber
+                            ).replace(/\s+/g, "")}`}
+                            className="hover:underline"
+                          >
+                            {formatFullIndianMobile(
+                              req.whatsappNumber
+                            )}
+                          </a>
                         </td>
+
                         <td className="py-3.5 px-4 font-medium text-white">
                           {req.carModel}
                         </td>
+
                         <td className="py-3.5 px-4 max-w-[220px]">
                           <div className="flex flex-wrap gap-1">
                             {req.servicesRequired.slice(0, 2).map((s) => (
-                              <Badge key={s} variant="default" size="sm">
+                              <Badge
+                                key={s}
+                                variant="default"
+                                size="sm"
+                              >
                                 {s}
                               </Badge>
                             ))}
+
                             {req.servicesRequired.length > 2 && (
                               <Badge variant="silver" size="sm">
                                 +{req.servicesRequired.length - 2}
@@ -354,9 +696,11 @@ export function AdminServicesView() {
                             )}
                           </div>
                         </td>
+
                         <td className="py-3.5 px-4 font-mono text-white">
                           {formatDateTime(req.createdAt)}
                         </td>
+
                         <td className="py-3.5 px-4">
                           <Badge
                             variant={getServiceStatusBadgeVariant(
@@ -368,6 +712,7 @@ export function AdminServicesView() {
                             {req.status}
                           </Badge>
                         </td>
+
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <Button
@@ -375,16 +720,21 @@ export function AdminServicesView() {
                               variant="ghost"
                               size="sm"
                               onClick={() => setDetailTarget(req)}
-                              leftIcon={<Eye className="h-3.5 w-3.5" />}
+                              leftIcon={
+                                <Eye className="h-3.5 w-3.5" />
+                              }
                             >
                               Details
                             </Button>
+
                             <Button
                               type="button"
                               variant="outline"
                               size="sm"
                               onClick={() => setUpdateTarget(req)}
-                              leftIcon={<Edit3 className="h-3.5 w-3.5" />}
+                              leftIcon={
+                                <Edit3 className="h-3.5 w-3.5" />
+                              }
                             >
                               Update
                             </Button>
@@ -400,16 +750,23 @@ export function AdminServicesView() {
             {/* Mobile / Tablet Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:hidden">
               {paginated.map((req) => (
-                <Card key={req.id} variant="default" padding="md" className="space-y-3">
+                <Card
+                  key={req.id}
+                  variant="default"
+                  padding="md"
+                  className="space-y-3"
+                >
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <p className="font-mono text-sm font-bold text-white">
                         {req.trackingCode}
                       </p>
+
                       <p className="font-bold text-white text-sm">
                         {req.carModel}
                       </p>
                     </div>
+
                     <Badge
                       variant={getServiceStatusBadgeVariant(
                         req.status as ServiceStatus
@@ -425,15 +782,31 @@ export function AdminServicesView() {
                     <p>
                       {req.customerName} •{" "}
                       <span className="font-mono">
-                        <a href={`tel:${formatFullIndianMobile(req.whatsappNumber).replace(/\s+/g, "")}`} className="hover:underline">{formatFullIndianMobile(req.whatsappNumber)}</a>
+                        <a
+                          href={`tel:${formatFullIndianMobile(
+                            req.whatsappNumber
+                          ).replace(/\s+/g, "")}`}
+                          className="hover:underline"
+                        >
+                          {formatFullIndianMobile(
+                            req.whatsappNumber
+                          )}
+                        </a>
                       </span>
                     </p>
-                    <p className="font-mono">{formatDateTime(req.createdAt)}</p>
+
+                    <p className="font-mono">
+                      {formatDateTime(req.createdAt)}
+                    </p>
                   </div>
 
                   <div className="flex flex-wrap gap-1">
                     {req.servicesRequired.map((s) => (
-                      <Badge key={s} variant="default" size="sm">
+                      <Badge
+                        key={s}
+                        variant="default"
+                        size="sm"
+                      >
                         {s}
                       </Badge>
                     ))}
@@ -445,16 +818,21 @@ export function AdminServicesView() {
                       variant="ghost"
                       size="sm"
                       onClick={() => setDetailTarget(req)}
-                      leftIcon={<Eye className="h-3.5 w-3.5" />}
+                      leftIcon={
+                        <Eye className="h-3.5 w-3.5" />
+                      }
                     >
                       Details
                     </Button>
+
                     <Button
                       type="button"
                       variant="primary"
                       size="sm"
                       onClick={() => setUpdateTarget(req)}
-                      leftIcon={<Edit3 className="h-3.5 w-3.5" />}
+                      leftIcon={
+                        <Edit3 className="h-3.5 w-3.5" />
+                      }
                     >
                       Update Status
                     </Button>
@@ -469,24 +847,34 @@ export function AdminServicesView() {
                 <span className="text-white">
                   Page {safePage} of {totalPages}
                 </span>
+
                 <div className="flex items-center gap-2">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={safePage <= 1}
-                    onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    leftIcon={<ChevronLeft className="h-3.5 w-3.5" />}
+                    onClick={() =>
+                      setPage((p) => Math.max(1, p - 1))
+                    }
+                    leftIcon={
+                      <ChevronLeft className="h-3.5 w-3.5" />
+                    }
                   >
                     Prev
                   </Button>
+
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
                     disabled={safePage >= totalPages}
-                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    rightIcon={<ChevronRight className="h-3.5 w-3.5" />}
+                    onClick={() =>
+                      setPage((p) => Math.min(totalPages, p + 1))
+                    }
+                    rightIcon={
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    }
                   >
                     Next
                   </Button>
@@ -495,23 +883,31 @@ export function AdminServicesView() {
             )}
           </>
         )}
+
         {/* Customer Feedback & Ratings Summary */}
-        <Card variant="default" padding="md" className="space-y-4">
+        <Card
+          variant="default"
+          padding="md"
+          className="space-y-4"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-bold text-white flex items-center gap-2">
                 <Star className="h-5 w-5 text-white" />
                 Customer Feedback &amp; Ratings
               </h2>
+
               <p className="text-xs text-white mt-0.5">
                 One-time feedback links become eligible 2 days after service
                 delivery/completion.
               </p>
             </div>
+
             <div className="flex items-center gap-2">
               <Badge variant="info" size="sm">
                 Avg Rating: {avgRating} / 5
               </Badge>
+
               <Badge variant="silver" size="sm">
                 {serviceFeedbacks.length} Feedback
                 {serviceFeedbacks.length === 1 ? "" : "s"}
@@ -534,11 +930,16 @@ export function AdminServicesView() {
                     <span className="font-mono font-bold text-white">
                       {fb.trackingCode} • {fb.carModel}
                     </span>
+
                     <Badge variant="navy" size="sm">
                       {fb.rating} ★
                     </Badge>
                   </div>
-                  <p className="text-white">{fb.comment}</p>
+
+                  <p className="text-white">
+                    {fb.comment}
+                  </p>
+
                   <p className="text-[11px] text-white/80">
                     By {fb.customerName} •{" "}
                     {formatDateTime(fb.submittedAt)}
@@ -550,23 +951,25 @@ export function AdminServicesView() {
         </Card>
       </div>
 
+      {/* Modals */}
       <ServiceDetailModal
         booking={detailTarget}
         isOpen={Boolean(detailTarget)}
         onClose={() => setDetailTarget(null)}
-        onOpenUpdate={(b) => setUpdateTarget(b)}
-        onOpenInvoice={(b) => setInvoiceTarget(b)}
-        onOpenFeedbackWhatsApp={(b) => {
-          if (!b.feedbackToken) return;
+        onOpenUpdate={(booking) => setUpdateTarget(booking)}
+        onOpenInvoice={(booking) => setInvoiceTarget(booking)}
+        onOpenFeedbackWhatsApp={(booking) => {
+          if (!booking.feedbackToken) return;
+
           setWaPayload({
-            customerName: b.customerName,
-            recipientNumber: b.whatsappNumber,
-            trackingCode: b.trackingCode,
+            customerName: booking.customerName,
+            recipientNumber: booking.whatsappNumber,
+            trackingCode: booking.trackingCode,
             trigger: "2-Day Feedback Request",
             messageBody: buildFeedbackRequestWhatsAppPreview({
-              customerName: b.customerName,
-              trackingCode: b.trackingCode,
-              feedbackToken: b.feedbackToken,
+              customerName: booking.customerName,
+              trackingCode: booking.trackingCode,
+              feedbackToken: booking.feedbackToken,
             }),
           });
         }}
@@ -576,20 +979,26 @@ export function AdminServicesView() {
         booking={updateTarget}
         isOpen={Boolean(updateTarget)}
         onClose={() => setUpdateTarget(null)}
-        onStatusUpdatedWithWhatsApp={(payload) => setWaPayload(payload)}
+        onStatusUpdatedWithWhatsApp={(payload) =>
+          setWaPayload(payload)
+        }
       />
 
       <AdminWalkInBookingModal
         isOpen={walkInOpen}
         onClose={() => setWalkInOpen(false)}
-        onCreated={(_booking, payload) => setWaPayload(payload)}
+        onCreated={(_booking, payload) =>
+          setWaPayload(payload)
+        }
       />
 
       <ServiceInvoiceModal
         booking={invoiceTarget}
         isOpen={Boolean(invoiceTarget)}
         onClose={() => setInvoiceTarget(null)}
-        onOpenWhatsApp={(payload) => setWaPayload(payload)}
+        onOpenWhatsApp={(payload) =>
+          setWaPayload(payload)
+        }
       />
 
       <WhatsAppPreviewModal

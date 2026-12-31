@@ -21,7 +21,6 @@ import {
   validateNextRecommendedServiceDate,
   validateRegistrationNumber,
 } from "@shared/utils/validators";
-import { useAppStore } from "@shared/context/AppStoreContext";
 import {
   Button,
   Input,
@@ -60,7 +59,6 @@ export function AdminWalkInBookingModal({
   onCreated,
   initialVehicle,
 }: AdminWalkInBookingModalProps) {
-  const { createServiceBooking, updateServiceJobCard } = useAppStore();
   const { showToast } = useToast();
 
   const [customerName, setCustomerName] = useState(
@@ -75,32 +73,43 @@ export function AdminWalkInBookingModal({
   const [vehicleModel, setVehicleModel] = useState(
     initialVehicle?.vehicleModel ?? ""
   );
-  const [fuelType, setFuelType] = useState(initialVehicle?.fuelType ?? "");
+  const [fuelType, setFuelType] = useState(
+    initialVehicle?.fuelType ?? ""
+  );
   const [registrationNumber, setRegistrationNumber] = useState(
     initialVehicle?.registrationNumber
       ? normalizeRegistrationNumber(initialVehicle.registrationNumber)
       : ""
   );
   const [kmRun, setKmRun] = useState(
-    initialVehicle?.kmRun !== undefined ? String(initialVehicle.kmRun) : ""
+    initialVehicle?.kmRun !== undefined
+      ? String(initialVehicle.kmRun)
+      : ""
   );
+
   const [estimatedDeliveryAt, setEstimatedDeliveryAt] = useState("");
   const [nextRecommendedServiceDate, setNextRecommendedServiceDate] =
     useState("");
   const [reportedComplaints, setReportedComplaints] = useState("");
-  const [servicesRequired, setServicesRequired] = useState<ServiceTypeOption[]>(
-    [ServiceTypeOption.GENERAL_SERVICE]
-  );
+
+  const [servicesRequired, setServicesRequired] = useState<
+    ServiceTypeOption[]
+  >([ServiceTypeOption.GENERAL_SERVICE]);
+
   const [notes, setNotes] = useState("");
   const [vehiclePhotos, setVehiclePhotos] = useState<JobCardPhotos>({});
   const [preExistingDamages, setPreExistingDamages] = useState<
     PreExistingDamageEntry[]
   >([]);
+
   const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toggleService = (opt: ServiceTypeOption) => {
     setServicesRequired((prev) =>
-      prev.includes(opt) ? prev.filter((s) => s !== opt) : [...prev, opt]
+      prev.includes(opt)
+        ? prev.filter((service) => service !== opt)
+        : [...prev, opt]
     );
   };
 
@@ -122,8 +131,11 @@ export function AdminWalkInBookingModal({
     setError("");
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (isSubmitting) return;
+
     setError("");
 
     const nameErr = validateCustomerName(customerName);
@@ -132,83 +144,141 @@ export function AdminWalkInBookingModal({
     const mobileErr = validateIndianMobile(whatsappNumber);
     if (mobileErr) return setError(mobileErr);
 
-    if (!vehicleBrand.trim()) return setError("Vehicle brand is required.");
-    if (!vehicleModel.trim()) return setError("Vehicle model is required.");
-    if (!fuelType.trim()) return setError("Vehicle fuel type is required.");
+    if (!vehicleBrand.trim()) {
+      return setError("Vehicle brand is required.");
+    }
 
-    const regErr = validateRegistrationNumber(registrationNumber);
+    if (!vehicleModel.trim()) {
+      return setError("Vehicle model is required.");
+    }
+
+    if (!fuelType.trim()) {
+      return setError("Vehicle fuel type is required.");
+    }
+
+    const normalizedRegistration =
+      normalizeRegistrationNumber(registrationNumber);
+
+    const regErr = validateRegistrationNumber(normalizedRegistration);
     if (regErr) return setError(regErr);
 
     const kmErr = validateKmRun(kmRun);
     if (kmErr) return setError(kmErr);
 
-    const deliveryErr = validateEstimatedDeliveryDateTime(estimatedDeliveryAt);
+    const deliveryErr =
+      validateEstimatedDeliveryDateTime(estimatedDeliveryAt);
     if (deliveryErr) return setError(deliveryErr);
 
-    const nextServiceErr = validateNextRecommendedServiceDate(
-      nextRecommendedServiceDate
-    );
+    const nextServiceErr =
+      validateNextRecommendedServiceDate(nextRecommendedServiceDate);
     if (nextServiceErr) return setError(nextServiceErr);
 
     if (servicesRequired.length === 0) {
       return setError("Select at least one service type.");
     }
 
-    const combinedModel = `${vehicleBrand.trim()} ${vehicleModel.trim()}`;
-    const res = createServiceBooking({
-      customerName,
-      whatsappNumber,
-      carModel: combinedModel,
-      vehicleBrand,
-      vehicleModel,
-      fuelType,
-      registrationNumber,
-      kmRun: Number(kmRun),
-      vehiclePhotos:
-        Object.values(vehiclePhotos).some(Boolean) ? vehiclePhotos : undefined,
-      preExistingDamages:
-        preExistingDamages.length > 0 ? preExistingDamages : undefined,
-      estimatedDeliveryAt: estimatedDeliveryAt || undefined,
-      nextRecommendedServiceDate: nextRecommendedServiceDate || undefined,
-      reportedComplaints: reportedComplaints || undefined,
-      createdByRole: "ADMIN_WALK_IN",
-      servicesRequired,
-      notes,
-      whatsappConsent: true,
-    });
+    setIsSubmitting(true);
 
-    if (!res.ok || !res.booking || !res.whatsappPreview) {
-      setError(res.error ?? "Unable to create walk-in service booking.");
-      return;
-    }
+    try {
+      const mobile = whatsappNumber.replace(/\D/g, "");
 
-    if (estimatedDeliveryAt) {
-      updateServiceJobCard({
-        trackingCode: res.booking.trackingCode,
-        adminName: "Rini Admin",
-        adminRole: res.booking.createdByRole === "ADMIN_WALK_IN" ? ("Super Admin" as never) : ("Admin/Staff" as never),
-        estimatedDeliveryAt,
+      const response = await fetch("/api/customer/bookings", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          customerName: customerName.trim(),
+          whatsappNumber: mobile,
+          vehicleBrand: vehicleBrand.trim(),
+          vehicleModel: vehicleModel.trim(),
+          fuelType: fuelType.trim(),
+          registrationNumber: normalizedRegistration,
+          kmRun: Number(kmRun),
+          servicesRequired,
+          notes: notes.trim(),
+          whatsappConsent: true,
+          createdByRole: "ADMIN_WALK_IN",
+
+          // Save six-angle vehicle photos
+          jobCardPhotos: vehiclePhotos,
+        }),
       });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.booking) {
+        throw new Error(
+          result.error || "Unable to create walk-in service booking."
+        );
+      }
+
+      const saved = result.booking;
+
+      const created = {
+        id: String(saved.id),
+        trackingCode: saved.trackingCode,
+        customerId: String(saved.customerId),
+        customerName: customerName.trim(),
+        whatsappNumber: mobile,
+        carModel: `${vehicleBrand.trim()} ${vehicleModel.trim()}`,
+        vehicleBrand: vehicleBrand.trim(),
+        vehicleModel: vehicleModel.trim(),
+        fuelType: fuelType.trim(),
+        registrationNumber: normalizedRegistration,
+        kmRun: Number(kmRun),
+        servicesRequired,
+        notes: notes.trim(),
+        whatsappConsent: true,
+        status: saved.status || "Registered",
+        statusHistory: [],
+        createdAt: saved.createdAt,
+        updatedAt: saved.updatedAt,
+        createdByRole: "ADMIN_WALK_IN",
+      } as ServiceRequest;
+
+      const messageBody = [
+        `Hello ${customerName.trim()},`,
+        "",
+        "Your vehicle service has been registered successfully at RINI Car Care.",
+        "",
+        `Tracking Code: ${saved.trackingCode}`,
+        `Vehicle: ${vehicleBrand.trim()} ${vehicleModel.trim()}`,
+        `Registration: ${normalizedRegistration}`,
+        `Services: ${servicesRequired.join(", ")}`,
+        "",
+        "Please keep your tracking code for future reference.",
+        "Thank you for choosing RINI Car Care.",
+      ].join("\n");
+
+      const waPayload: WhatsAppPreviewPayload = {
+        customerName: customerName.trim(),
+        recipientNumber: mobile,
+        trackingCode: saved.trackingCode,
+        trigger: "Walk-In Service Registered",
+        messageBody,
+      };
+
+      showToast({
+        type: "success",
+        title: "Walk-In Job Card Created",
+        description: `Saved successfully. Tracking code: ${saved.trackingCode}`,
+      });
+
+      resetForm();
+      onClose();
+      onCreated(created, waPayload);
+    } catch (err) {
+      console.error("Walk-in booking creation error:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to create walk-in service booking."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
-
-    showToast({
-      type: "success",
-      title: "Walk-In Job Card Created",
-      description: `Generated tracking code ${res.booking.trackingCode}.`,
-    });
-
-    const created = res.booking;
-    const waPayload: WhatsAppPreviewPayload = {
-      customerName: created.customerName,
-      recipientNumber: created.whatsappNumber,
-      trackingCode: created.trackingCode,
-      trigger: "Walk-In Service Registered",
-      messageBody: res.whatsappPreview,
-    };
-
-    resetForm();
-    onClose();
-    onCreated(created, waPayload);
   };
 
   return (
@@ -216,21 +286,31 @@ export function AdminWalkInBookingModal({
       isOpen={isOpen}
       onClose={onClose}
       title="New Walk-In / Phone Job Card"
-      description="Create a service booking and 6-photo Job Card on behalf of a customer."
+      description="Create a service booking and Job Card on behalf of a customer."
       size="lg"
       footer={
         <>
-          <Button type="button" variant="outline" size="sm" onClick={onClose}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            disabled={isSubmitting}
+          >
             Cancel
           </Button>
+
           <Button
             type="submit"
             form="walkin-booking-form"
             variant="primary"
             size="sm"
+            disabled={isSubmitting}
             leftIcon={<PlusCircle className="h-4 w-4" />}
           >
-            Create Job Card &amp; Generate Code
+            {isSubmitting
+              ? "Registering..."
+              : "Create Job Card & Generate Code"}
           </Button>
         </>
       }
@@ -248,12 +328,15 @@ export function AdminWalkInBookingModal({
             onChange={(e) => setCustomerName(e.target.value)}
             required
           />
+
           <Input
             label="WhatsApp Number (+91)"
             placeholder="9876543210"
             value={whatsappNumber}
             onChange={(e) =>
-              setWhatsappNumber(e.target.value.replace(/\D/g, "").slice(0, 10))
+              setWhatsappNumber(
+                e.target.value.replace(/\D/g, "").slice(0, 10)
+              )
             }
             required
           />
@@ -276,10 +359,13 @@ export function AdminWalkInBookingModal({
             maxLength={10}
             value={registrationNumber}
             onChange={(e) =>
-              setRegistrationNumber(normalizeRegistrationNumber(e.target.value))
+              setRegistrationNumber(
+                normalizeRegistrationNumber(e.target.value)
+              )
             }
             required
           />
+
           <Input
             label="KM Run / Odometer"
             type="number"
@@ -289,6 +375,7 @@ export function AdminWalkInBookingModal({
             onChange={(e) => setKmRun(e.target.value)}
             required
           />
+
           <Input
             label="Est. Delivery Date & Time"
             type="datetime-local"
@@ -296,12 +383,15 @@ export function AdminWalkInBookingModal({
             value={estimatedDeliveryAt}
             onChange={(e) => setEstimatedDeliveryAt(e.target.value)}
           />
+
           <Input
             label="Next Recommended Service Date"
             type="date"
             min={getTomorrowLocalDateMin()}
             value={nextRecommendedServiceDate}
-            onChange={(e) => setNextRecommendedServiceDate(e.target.value)}
+            onChange={(e) =>
+              setNextRecommendedServiceDate(e.target.value)
+            }
           />
         </div>
 
@@ -309,9 +399,11 @@ export function AdminWalkInBookingModal({
           <span className="block text-sm font-medium text-white">
             Services Required *
           </span>
+
           <div className="flex flex-wrap gap-2">
             {SERVICE_OPTIONS.map((opt) => {
               const active = servicesRequired.includes(opt);
+
               return (
                 <button
                   key={opt}
