@@ -44,6 +44,7 @@ export function VehicleSelector({
   compact = false,
 }: VehicleSelectorProps) {
   const [brandSearch, setBrandSearch] = useState("");
+  const [showAllBrands, setShowAllBrands] = useState(false);
   const [brandPickerOpen, setBrandPickerOpen] = useState(!value.vehicleBrand);
   const [isCustomBrand, setIsCustomBrand] = useState(() => {
     if (!value.vehicleBrand) return false;
@@ -51,7 +52,6 @@ export function VehicleSelector({
   });
 
   const [modelSearch, setModelSearch] = useState("");
-  const [modelDropdownOpen, setModelDropdownOpen] = useState(false);
   const [isCustomModel, setIsCustomModel] = useState(() => {
     if (!value.vehicleBrand || !value.vehicleModel) return false;
     const brand = findVehicleBrand(value.vehicleBrand);
@@ -72,6 +72,20 @@ export function VehicleSelector({
     if (!q) return VEHICLE_BRANDS;
     return VEHICLE_BRANDS.filter((b) => b.name.toLowerCase().includes(q));
   }, [brandSearch]);
+
+  const visibleBrands = useMemo(() => {
+    if (brandSearch.trim() || showAllBrands) {
+      return filteredBrands;
+    }
+
+    const popularBrands = VEHICLE_BRANDS.slice(0, 8);
+    const otherBrand = VEHICLE_BRANDS.find((brand) => brand.isOther);
+
+    return [
+      ...popularBrands,
+      ...(otherBrand ? [otherBrand] : []),
+    ];
+  }, [brandSearch, filteredBrands, showAllBrands]);
 
   const brandModels = useMemo(
     () => selectedBrandEntry?.models ?? [],
@@ -105,7 +119,6 @@ export function VehicleSelector({
       setIsCustomBrand(true);
       setIsCustomModel(true);
       setBrandPickerOpen(false);
-      setModelDropdownOpen(false);
       onChange({
         vehicleBrand: "",
         vehicleModel: "",
@@ -117,7 +130,6 @@ export function VehicleSelector({
     setIsCustomBrand(false);
     setIsCustomModel(false);
     setBrandPickerOpen(false);
-    setModelDropdownOpen(true);
     onChange({
       vehicleBrand: brand.name,
       vehicleModel: "",
@@ -127,7 +139,6 @@ export function VehicleSelector({
 
   const handleSelectModel = (modelName: string) => {
     setModelSearch("");
-    setModelDropdownOpen(false);
     setIsCustomModel(false);
     setShowAllFuels(false);
 
@@ -148,7 +159,6 @@ export function VehicleSelector({
 
   const handleSelectOtherModel = () => {
     setModelSearch("");
-    setModelDropdownOpen(false);
     setIsCustomModel(true);
     setShowAllFuels(true);
     onChange({
@@ -226,7 +236,7 @@ export function VehicleSelector({
                   : "grid-cols-2 sm:grid-cols-4 md:grid-cols-5"
               )}
             >
-              {filteredBrands.map((brand) => {
+              {visibleBrands.map((brand) => {
                 const isSelected =
                   !isCustomBrand &&
                   value.vehicleBrand.toLowerCase() === brand.name.toLowerCase();
@@ -255,6 +265,18 @@ export function VehicleSelector({
                 );
               })}
             </div>
+
+            {!brandSearch.trim() && (
+              <button
+                type="button"
+                onClick={() => setShowAllBrands((prev) => !prev)}
+                className="w-full rounded-xl border border-white/20 bg-white/[0.05] px-3 py-2.5 text-xs font-semibold text-white hover:bg-white/[0.10] transition-colors cursor-pointer"
+              >
+                {showAllBrands
+                  ? "Show Popular Brands"
+                  : `View All Brands (${VEHICLE_BRANDS.length - 1})`}
+              </button>
+            )}
 
             {filteredBrands.length === 0 && (
               <p className="text-xs text-white/80 text-center py-2">
@@ -309,7 +331,6 @@ export function VehicleSelector({
                 type="button"
                 onClick={() => {
                   setIsCustomModel(false);
-                  setModelDropdownOpen(true);
                   onChange({
                     ...value,
                     vehicleModel: "",
@@ -337,74 +358,65 @@ export function VehicleSelector({
               required={required}
             />
           ) : (
-            <div className="relative space-y-2 min-w-0">
-              <button
-                type="button"
-                onClick={() => setModelDropdownOpen((prev) => !prev)}
+            <div className="space-y-3 min-w-0">
+              <Input
+                placeholder={`Search ${value.vehicleBrand} models...`}
+                value={modelSearch}
+                onChange={(e) => setModelSearch(e.target.value)}
+                leftIcon={<Search className="h-4 w-4" />}
+              />
+
+              <div
                 className={cn(
-                  "w-full h-11 rounded-xl bg-[#090E14]/84 backdrop-blur-md px-3.5 text-sm text-left border flex items-center justify-between gap-2 transition-colors cursor-pointer",
-                  modelError
-                    ? "border-red-400/80"
-                    : "border-white/25 hover:border-[#879EAF]/60 focus:border-[#104E78]"
+                  "grid grid-cols-2 gap-2 max-h-72 overflow-y-auto overflow-x-hidden pr-1",
+                  compact
+                    ? "sm:grid-cols-3"
+                    : "sm:grid-cols-3 lg:grid-cols-4"
                 )}
               >
-                <span
-                  className={cn(
-                    "truncate",
-                    value.vehicleModel ? "text-white font-medium" : "text-white/45"
-                  )}
-                >
-                  {value.vehicleModel ||
-                    `Select ${value.vehicleBrand} model...`}
-                </span>
-                <ChevronDown className="h-4 w-4 text-white shrink-0" />
-              </button>
+                {filteredModels.map((model) => {
+                  const active =
+                    value.vehicleModel.toLowerCase() ===
+                    model.name.toLowerCase();
 
-              {modelDropdownOpen && (
-                <div className="rounded-2xl bg-[#090E14]/95 border border-white/25 p-3 space-y-2.5 shadow-xl min-w-0">
-                  <Input
-                    placeholder={`Search ${value.vehicleBrand} models...`}
-                    value={modelSearch}
-                    onChange={(e) => setModelSearch(e.target.value)}
-                    leftIcon={<Search className="h-4 w-4" />}
-                  />
-                  <div className="max-h-48 overflow-y-auto overflow-x-hidden space-y-1 pr-1">
-                    {filteredModels.map((model) => {
-                      const active =
-                        value.vehicleModel.toLowerCase() ===
-                        model.name.toLowerCase();
-                      return (
-                        <button
-                          key={model.name}
-                          type="button"
-                          onClick={() => handleSelectModel(model.name)}
-                          className={cn(
-                            "w-full rounded-xl px-3 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer",
-                            active
-                              ? "bg-[#104E78] text-white font-bold"
-                              : "text-white hover:bg-white/10"
-                          )}
-                        >
-                          <span className="truncate">{model.name}</span>
-                          <span className="text-[11px] text-white/75 shrink-0">
-                            {model.fuels.join(" / ")}
-                          </span>
-                        </button>
-                      );
-                    })}
+                  return (
                     <button
+                      key={model.name}
                       type="button"
-                      onClick={handleSelectOtherModel}
-                      className="w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-white bg-white/[0.05] hover:bg-white/[0.12] border border-dashed border-white/25 cursor-pointer"
+                      onClick={() => handleSelectModel(model.name)}
+                      aria-pressed={active}
+                      className={cn(
+                        "min-w-0 rounded-xl border p-3 text-left transition-all cursor-pointer",
+                        active
+                          ? "bg-[#104E78] border-white/70 text-white shadow-md"
+                          : "bg-[#090E14]/75 border-white/20 text-white hover:bg-white/[0.09] hover:border-[#879EAF]/70"
+                      )}
                     >
-                      + Other Model (Enter manually)
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-sm font-bold leading-snug break-words">
+                          {model.name}
+                        </span>
+                        {active && (
+                          <Check className="h-4 w-4 shrink-0 text-white" />
+                        )}
+                      </div>
+
+                      <p className="mt-2 text-[11px] leading-relaxed text-white/75">
+                        {model.fuels.join(" · ")}
+                      </p>
                     </button>
-                  </div>
-                </div>
+                  );
+                })}
+              </div>
+
+              {filteredModels.length === 0 && (
+                <p className="rounded-xl border border-white/15 bg-white/[0.04] px-3 py-4 text-center text-xs text-white/75">
+                  No matching model found. Try another search or enter your model manually.
+                </p>
               )}
 
               {modelError && (
-                <p className="text-xs font-medium text-white bg-red-900/60 border border-red-400/50 rounded-md px-2 py-0.5 inline-block">
+                <p className="text-xs font-medium text-white bg-red-900/60 border border-red-400/50 rounded-md px-2 py-1 inline-block">
                   {modelError}
                 </p>
               )}

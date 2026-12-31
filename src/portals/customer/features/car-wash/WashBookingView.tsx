@@ -130,60 +130,60 @@ export function WashBookingView() {
               </Card>
 
               <Card variant="navy" padding="md">
-                <CardHeader>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <ClipboardList className="h-5 w-5 text-white" />
-                      <CardTitle className="text-base text-white">
-                        Saved Wash Bookings
-                      </CardTitle>
-                    </div>
-                    <Badge
-                      variant="silver"
-                      size="sm"
-                      className="bg-[#14405F] text-white border-[#879EAF]/30"
-                    >
-                      Persisted
-                    </Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-2.5">
-                  {!isHydrated ? (
-                    <div className="space-y-2">
-                      <Skeleton className="h-10 w-full bg-[#14405F]" />
-                      <Skeleton className="h-10 w-full bg-[#14405F]" />
-                    </div>
-                  ) : (
-                    <>
-                      <p className="text-xs text-white">
-                        {washRequests.length} wash{" "}
-                        {washRequests.length === 1 ? "record" : "records"} stored
-                        locally:
-                      </p>
-                      <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
-                        {washRequests.slice(0, 4).map((req) => (
-                          <div
-                            key={req.id}
-                            className="rounded-xl bg-[#14405F]/80 border border-[#879EAF]/25 px-3 py-2.5 flex items-center justify-between gap-2"
-                          >
-                            <div className="min-w-0">
-                              <p className="font-mono text-xs font-bold text-white truncate">
-                                {req.trackingCode}
-                              </p>
-                              <p className="text-[11px] text-white truncate">
-                                {req.carModel} • {req.washPackage}
-                              </p>
-                            </div>
-                            <Badge variant="info" size="sm">
-                              {req.status}
-                            </Badge>
-                          </div>
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
+  <CardHeader>
+    <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center gap-2">
+        <ClipboardList className="h-5 w-5 text-white" />
+        <CardTitle className="text-base text-white">
+          Before Your Wash
+        </CardTitle>
+      </div>
+      <Badge
+        variant="silver"
+        size="sm"
+        className="bg-[#14405F] text-white border-[#879EAF]/30"
+      >
+        Quick Guide
+      </Badge>
+    </div>
+  </CardHeader>
+
+  <CardContent className="space-y-3">
+    <p className="text-xs leading-relaxed text-white/80">
+      A few quick steps to help your car wash visit go smoothly.
+    </p>
+
+    <div className="space-y-3">
+      <div className="flex items-start gap-2.5">
+        <CheckCircle2 className="h-4 w-4 text-white shrink-0 mt-0.5" />
+        <span className="text-xs leading-relaxed text-white">
+          Remove personal belongings and valuables from your vehicle.
+        </span>
+      </div>
+
+      <div className="flex items-start gap-2.5">
+        <CheckCircle2 className="h-4 w-4 text-white shrink-0 mt-0.5" />
+        <span className="text-xs leading-relaxed text-white">
+          Keep your booking or tracking code ready for check-in.
+        </span>
+      </div>
+
+      <div className="flex items-start gap-2.5">
+        <CheckCircle2 className="h-4 w-4 text-white shrink-0 mt-0.5" />
+        <span className="text-xs leading-relaxed text-white">
+          Inform the wash team about any existing vehicle damage.
+        </span>
+      </div>
+
+      <div className="flex items-start gap-2.5">
+        <CheckCircle2 className="h-4 w-4 text-white shrink-0 mt-0.5" />
+        <span className="text-xs leading-relaxed text-white">
+          Confirm your selected wash package and requested services.
+        </span>
+      </div>
+    </div>
+  </CardContent>
+</Card>
 
               <div className="rounded-2xl bg-white/[0.06]/[0.06] border border-white/15 p-4 flex items-start gap-3 text-xs text-white">
                 <ShieldCheck className="h-4 w-4 text-white shrink-0 mt-0.5" />

@@ -18,6 +18,7 @@ import { normalizeIndianMobile } from "@shared/utils/formatters";
 import {
   normalizeRegistrationNumber,
   validateWashBookingForm,
+  getTomorrowLocalDateMin,
   type WashBookingFieldErrors,
   type WashBookingFormValues,
 } from "@shared/utils/validators";
@@ -93,6 +94,12 @@ export function WashBookingForm({
     whatsappConsent: false,
   });
 
+  const [deliveryMethod, setDeliveryMethod] = useState<"DROP_OFF" | "PICKUP">("DROP_OFF");
+  const [pickupAddress, setPickupAddress] = useState("");
+  const [pickupLandmark, setPickupLandmark] = useState("");
+  const [pickupDate, setPickupDate] = useState("");
+  const [pickupTime, setPickupTime] = useState("");
+
   const [errors, setErrors] = useState<WashBookingFieldErrors>({});
   const [antiSpamChecked, setAntiSpamChecked] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -163,6 +170,27 @@ export function WashBookingForm({
       return;
     }
 
+    if (deliveryMethod === "PICKUP") {
+      if (!pickupAddress.trim() || !pickupDate || !pickupTime) {
+        showToast({
+          type: "error",
+          title: "Pickup details required",
+          description: "Enter your pickup address, date and preferred time.",
+        });
+        return;
+      }
+
+      const requestedDateTime = new Date(`${pickupDate}T${pickupTime}`);
+      if (Number.isNaN(requestedDateTime.getTime()) || requestedDateTime <= new Date()) {
+        showToast({
+          type: "error",
+          title: "Invalid pickup time",
+          description: "Choose a future pickup date and time.",
+        });
+        return;
+      }
+    }
+
     const selectedPackage = values.washPackage;
     setErrors({});
     setIsSubmitting(true);
@@ -179,7 +207,17 @@ export function WashBookingForm({
         fuelType: values.fuelType,
         registrationNumber: values.registrationNumber || undefined,
         washPackage: selectedPackage,
-        notes: values.notes,
+        notes:
+          deliveryMethod === "PICKUP"
+            ? [
+                "Delivery method: Request Pickup",
+                `Pickup address: ${pickupAddress.trim()}`,
+                `Landmark: ${pickupLandmark.trim() || "Not provided"}`,
+                `Preferred pickup: ${pickupDate} at ${pickupTime}`,
+                "Pickup status: Pending staff confirmation",
+                values.notes.trim() ? `Additional notes: ${values.notes.trim()}` : "",
+              ].filter(Boolean).join("\n")
+            : values.notes,
         whatsappConsent: values.whatsappConsent,
       });
 
@@ -440,6 +478,112 @@ export function WashBookingForm({
               <p className="text-xs font-medium text-white">
                 {errors.washPackage}
               </p>
+            )}
+          </div>
+
+          {/* Vehicle Handover Method */}
+          <div className="space-y-3">
+            <div>
+              <h3 className="text-sm font-semibold text-white">
+                How would you like to send your car for washing?
+              </h3>
+              <p className="text-xs text-white/65 mt-1">
+                Choose drop-off or request a pickup from our team.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setDeliveryMethod("DROP_OFF")}
+                aria-pressed={deliveryMethod === "DROP_OFF"}
+                className={cn(
+                  "rounded-xl border p-4 text-left transition-all",
+                  deliveryMethod === "DROP_OFF"
+                    ? "border-[#bd9859] bg-[#bd9859]/15"
+                    : "border-white/20 bg-white/[0.04] hover:border-white/40"
+                )}
+              >
+                <span className="block text-sm font-semibold text-white">
+                  I&apos;ll bring my car
+                </span>
+                <span className="block text-xs text-white/65 mt-1">
+                  Self drop-off at the wash centre
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setDeliveryMethod("PICKUP")}
+                aria-pressed={deliveryMethod === "PICKUP"}
+                className={cn(
+                  "rounded-xl border p-4 text-left transition-all",
+                  deliveryMethod === "PICKUP"
+                    ? "border-[#bd9859] bg-[#bd9859]/15"
+                    : "border-white/20 bg-white/[0.04] hover:border-white/40"
+                )}
+              >
+                <span className="block text-sm font-semibold text-white">
+                  Pick up my car
+                </span>
+                <span className="block text-xs text-white/65 mt-1">
+                  Request collection from your address
+                </span>
+              </button>
+            </div>
+
+            {deliveryMethod === "PICKUP" && (
+              <div className="rounded-xl border border-[#bd9859]/40 bg-white/[0.04] p-4 space-y-4">
+                <div>
+                  <h4 className="text-sm font-semibold text-white">
+                    Pickup Details
+                  </h4>
+                  <p className="text-xs text-white/65 mt-1">
+                    Your request will remain pending until our staff confirms availability and charges.
+                  </p>
+                </div>
+
+                <Textarea
+                  label="Pickup Address"
+                  placeholder="Enter your complete pickup address"
+                  value={pickupAddress}
+                  onChange={(e) => setPickupAddress(e.target.value)}
+                  rows={2}
+                  maxLength={300}
+                  required
+                />
+
+                <Input
+                  label="Landmark (Optional)"
+                  placeholder="Nearby landmark"
+                  value={pickupLandmark}
+                  onChange={(e) => setPickupLandmark(e.target.value)}
+                  maxLength={120}
+                />
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Input
+                    label="Preferred Pickup Date"
+                    type="date"
+                    min={getTomorrowLocalDateMin()}
+                    value={pickupDate}
+                    onChange={(e) => setPickupDate(e.target.value)}
+                    required
+                  />
+
+                  <Input
+                    label="Preferred Pickup Time"
+                    type="time"
+                    value={pickupTime}
+                    onChange={(e) => setPickupTime(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <p className="text-xs text-amber-200/90">
+                  Selecting a preferred time is a request only, not a confirmed pickup appointment.
+                </p>
+              </div>
             )}
           </div>
 
